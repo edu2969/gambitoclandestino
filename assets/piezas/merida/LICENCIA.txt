@@ -1,0 +1,6 @@
+Piezas "Merida" — autor: Armando Hernandez Marroquin.
+Licencia: GNU GPL v2 o posterior  https://www.gnu.org/licenses/gpl-2.0.txt
+Archivos SVG tomados del repositorio de Lichess (lichess-org/lila, public/piece/merida).
+
+El tablero de madera (assets/tablero-madera.jpg) fue armado a partir de la imagen de referencia
+entregada por el club (casillas vacías de las filas 3 a 6, reordenadas).

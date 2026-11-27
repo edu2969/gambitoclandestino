@@ -1,0 +1,115 @@
+/* ============================================================
+   Gambito Clandestino — sección «Significado de nuestro escudo»
+   Se carga después de style.css y antes de mobile-patch.css.
+   Reutiliza la paleta y los tipos de style.css.
+   ============================================================ */
+.sec--escudo { padding-top: clamp(5rem, 14vh, 9rem); padding-bottom: clamp(5rem, 14vh, 9rem); }
+.sec--escudo h2 { font-size: clamp(2.3rem, 5.6vw, 4.6rem); line-height: 1.04; }
+.sec--escudo strong { color: #fff; font-weight: 600; }
+
+.esc__eyebrow {
+  margin: 0 0 .8rem; font-family: 'Cinzel', Georgia, serif; font-weight: 600; font-size: .95rem;
+  letter-spacing: .32em; text-transform: uppercase; color: var(--silver-d);
+}
+
+/* ---------- Escudo fijo a la izquierda + lectura a la derecha ---------- */
+.esc {
+  display: grid; grid-template-columns: minmax(14rem, 22rem) minmax(0, 38rem);
+  gap: clamp(2rem, 5vw, 4.5rem); margin-top: clamp(2.5rem, 8vh, 4.5rem);
+}
+.esc__fig { margin: 0; position: sticky; top: 14vh; }
+.esc__fig img {
+  width: 100%; height: auto; border: 3px solid transparent; border-radius: 4px;
+  background:
+    linear-gradient(#000, #000) padding-box,
+    conic-gradient(from 200deg, #fff, #6f7882, #e9edf1, #4c535b, #fff, #8b949e, #fff) border-box;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 24px 70px rgba(0,0,0,.6);
+}
+.esc__fig figcaption {
+  margin-top: .9rem; text-align: center; font-style: italic; font-size: .98rem; letter-spacing: .06em; color: var(--silver-d);
+  text-shadow: 0 1px 8px rgba(0,0,0,.9);
+}
+
+.esc__list { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(2.5rem, 8vh, 5rem); }
+.esc__item { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); gap: 1.2rem; position: relative; isolation: isolate; }
+.esc__item::before, .esc__sum::before {
+  content: ''; position: absolute; z-index: -1; inset: -2.5rem -3.5rem; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(1,10,20,.8) 0%, rgba(1,10,20,.58) 60%, rgba(1,10,20,0) 100%);
+}
+.esc__n {
+  font-family: 'Cinzel', Georgia, serif; font-weight: 800; font-size: 3.2rem; line-height: .9; text-align: right;
+  background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent;
+  border-right: 2px solid rgba(230,234,239,.35); padding-right: .9rem; align-self: start;
+  filter: drop-shadow(0 2px 10px rgba(0,0,0,.6));
+}
+.sec--escudo h3 { font-size: 1.55rem; margin-bottom: .7rem; color: #fff; }
+.esc__body p:last-child { margin-bottom: 0; }
+
+/* 2 · piezas (usa .vows de style.css) */
+.esc__pieces { margin: .4rem 0 1.4rem; }
+.esc__pieces .vows__ico { filter: drop-shadow(0 2px 8px rgba(0,0,0,.6)); }
+
+/* 3 · cromatismo */
+.esc__tones { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.1rem; }
+.esc__tones li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: 1rem; align-items: start; }
+.esc__tones p { margin: 0; font-size: 1.02rem; line-height: 1.55; }
+.esc__sw { display: block; width: 2.2rem; height: 2.2rem; margin-top: .2rem; border-radius: 50%; justify-self: center; }
+.esc__sw--black { background: #000; box-shadow: 0 0 0 1px rgba(230,234,239,.55); }
+.esc__sw--silver { background: linear-gradient(135deg, #fff 0%, #cfd5dc 45%, #7c858f 100%); box-shadow: 0 0 0 1px rgba(0,0,0,.4); }
+.esc__sw--dagger { width: 1.1rem; height: 2.7rem; border-radius: 0; margin-top: 0; filter: drop-shadow(0 0 8px rgba(224,53,43,.6)); }
+.esc__blood, .sec--escudo strong.esc__blood { color: #ff9a90; }
+
+/* 4 · tipografía: muestras vivas */
+.esc__type { margin: 0; }
+.esc__type dd { margin: .35rem 0 1.5rem; font-size: 1.02rem; line-height: 1.55; }
+.esc__type dd:last-child { margin-bottom: 0; }
+.esc__spec { font-family: 'Cinzel', 'Trajan Pro', Georgia, serif; text-transform: uppercase; color: var(--silver); line-height: 1.1; }
+.esc__spec--big {
+  font-weight: 800; font-size: clamp(1.9rem, 4.4vw, 2.9rem); letter-spacing: .1em;
+  background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.esc__spec--small { font-weight: 600; font-size: 1rem; letter-spacing: .34em; display: flex; align-items: center; gap: .8rem; }
+.esc__spec--small::before, .esc__spec--small::after { content: ''; width: 1.6rem; height: 1px; background: currentColor; opacity: .7; }
+
+/* 5 · síntesis */
+.esc__sum {
+  position: relative; isolation: isolate; width: min(46rem, 100%);
+  margin: clamp(4rem, 14vh, 8rem) auto 0; text-align: center;
+}
+.esc__sum p { margin-left: auto; margin-right: auto; }
+.esc__sum h3 { display: flex; flex-direction: column; align-items: center; gap: .8rem; margin-bottom: 1.2rem; }
+.esc__sum .esc__n { border: 0; padding: 0; text-align: center; align-self: center; }
+.esc__quote {
+  margin: .2rem 0 2.2rem; font-family: 'Cinzel', 'Trajan Pro', Georgia, serif; font-weight: 800;
+  font-size: clamp(1.6rem, 4.2vw, 3rem); line-height: 1.15; letter-spacing: .01em;
+  background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 3px 14px rgba(0,0,0,.65));
+}
+.esc__oxi { margin: .4rem 0 2rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem 2.4rem; }
+.esc__oxi > div { padding-top: .9rem; border-top: 1px solid rgba(230,234,239,.3); }
+.esc__oxi dt { font-family: 'Cinzel', Georgia, serif; font-weight: 800; font-size: 1.25rem; letter-spacing: .14em; text-transform: uppercase; color: #fff; }
+.esc__oxi dd { margin: .3rem 0 0; font-style: italic; font-size: 1.12rem; line-height: 1.45; color: #eaf5fb; }
+.esc__motto {
+  margin: 1.6rem auto 0; font-family: 'Cinzel', Georgia, serif; font-weight: 600; font-size: clamp(1.1rem, 2.4vw, 1.5rem);
+  letter-spacing: .22em; text-transform: uppercase; color: var(--silver);
+}
+.esc__motto span[aria-hidden] { color: var(--blood); margin: 0 .35em; }
+
+/* ---------- Profundímetro: la etiqueta larga va en dos líneas ---------- */
+.gauge__marks button { text-align: right; line-height: 1.2; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 980px) {
+  .esc { grid-template-columns: 1fr; }
+  .esc__fig { position: static; width: min(72vw, 21rem); margin: 0 auto; }
+}
+@media (max-width: 640px) {
+  .esc__eyebrow { font-size: .8rem; letter-spacing: .24em; }
+  .esc__item { grid-template-columns: 1fr; gap: .7rem; }
+  .esc__n { font-size: 2.4rem; text-align: left; border-right: 0; border-bottom: 2px solid rgba(230,234,239,.35); padding: 0 0 .5rem; }
+  .esc__sum .esc__n { border: 0; padding: 0; }
+  .esc__item::before, .esc__sum::before { inset: -1.5rem -1rem; }
+  .sec--escudo h3 { font-size: 1.3rem; }
+  .esc__oxi { grid-template-columns: 1fr; }
+  .esc__spec--small { letter-spacing: .26em; }
+}

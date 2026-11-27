@@ -13,7 +13,7 @@
     camY: 0, offX: 0, z: 1, depth: 0, reduced: false
   };
 
-  var SVG_W = 1920, SVG_H = 3200, WATERLINE = 1436;   // línea de mar dentro del SVG
+  var SVG_W = 1920, SVG_H = 4560, WATERLINE = 2280;   // dimensiones y nivel del agua de fondo-v2.svg
   var rand = function (a, b) { return a + Math.random() * (b - a); };
   var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
   var lerp = function (a, b, t) { return a + (b - a) * t; };
@@ -60,15 +60,13 @@
     var vh = S.vh, vw = S.vw, H = S.H;
     var zH = Math.max(2.917 * vh / H, vw / (S.sceneW));      // portada: se ve cielo, sol, puerto y la línea de mar
     zH = Math.min(zH, 1);
-    var stage1 = vh * 1.15, z, cam, off;
+    var stage1 = vh * 1.15, end1 = S.seaY - vh * 0.12, maxCam = H - vh, z, cam, off;
     if (sy < stage1) {
       var t = sy / stage1, e = 1 - Math.pow(1 - t, 1.8);
       z = lerp(zH, 1, e);
-      var frac = lerp(0.86, 0.12, e);                         // posición en pantalla de la línea de mar
-      cam = S.seaY - frac * vh / z;
+      cam = lerp(0, end1, e);
     } else {
       z = 1;
-      var end1 = S.seaY - vh * 0.12, maxCam = H - vh;
       var v = (sy - stage1) / Math.max(1, S.maxScroll - stage1);
       cam = lerp(end1, maxCam, clamp(v, 0, 1));
     }
