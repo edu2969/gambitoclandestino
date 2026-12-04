@@ -1,0 +1,58 @@
+.loadcard {
+  position: relative;
+  overflow: hidden;
+}
+
+.loadcard__shine {
+  display: block;
+  border-radius: .25rem;
+  background: linear-gradient(90deg, rgba(230,234,239,.08) 25%, rgba(230,234,239,.19) 45%, rgba(230,234,239,.08) 65%);
+  background-size: 300% 100%;
+  animation: loadcard-shimmer 1.5s ease-in-out infinite;
+}
+
+.loadcard--member .loadcard__shine:first-child {
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 3.2rem;
+}
+
+.loadcard--member .loadcard__shine:last-child {
+  width: 75%;
+  height: 1.2rem;
+}
+
+.loadcard--activity {
+  min-height: 7rem;
+}
+
+.loadcard--activity .loadcard__date {
+  width: 6rem;
+  height: 1.2rem;
+  margin-left: auto;
+}
+
+.loadcard--activity .loadcard__body {
+  display: grid;
+  gap: .75rem;
+  padding-top: .35rem;
+}
+
+.loadcard--activity .loadcard__shine:nth-child(1) { width: 8rem; height: .9rem; }
+.loadcard--activity .loadcard__shine:nth-child(2) { width: min(22rem, 85%); height: 1.5rem; }
+.loadcard--activity .loadcard__shine:nth-child(3) { width: min(30rem, 100%); height: 2.4rem; }
+
+.loadcard__message {
+  grid-column: 1 / -1;
+  color: var(--silver-d);
+  padding: 1rem 0;
+  list-style: none;
+}
+
+@keyframes loadcard-shimmer {
+  to { background-position: -150% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loadcard__shine { animation: none; }
+}

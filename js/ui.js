@@ -12,27 +12,40 @@
   var S = G.state;
   var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
 
+  var ready = false;
   var items = [];            // {el, top, h, dir, d, last:{x,o}}
   var secs = [];             // secciones para el profundímetro
   var hero, cue, gauge, badge, fill, marks = [];
   var counterTop = 0, counterEl, tensEl, unitsEl, pips = [], lastCount = -1;  
-  var MEMBERS = [
-    ['Maestro Chu', 'MF Referente y panzón', 'king'], ['MI Ganzo', 'Clandestino´s best one', 'knight'], 
-    ['Alvaro T', 'El profe', 'rook'],
-    ['M Julio', 'El fantasma de Purén', 'knight'], ['JC', 'Leyenda porteña', 'king'],
-    ['Sergenevich', 'Entusiastas anécdotas', 'bishop'], ['Pedro', 'El papá de Maxi', 'knight'],
-    ['Master Iván', 'Papá pitufo', 'bishop'], ['Alejandro', 'Choro del puerto', 'knight'],
-    ['Paolo', 'La promesa', 'pawn'], ['Godoy', 'El mejor', 'rook'],
-    ['Claudio G', 'El constructor del tablero', 'rook'], ['Claudio M', 'Faith no More', 'pawn'],
-    ['Malú', 'The queen', 'queen'], ['Gino', 'From L.A.', 'pawn'], 
-    ['Héctor', 'Te busca Aquiles', 'bishop'],
-    ['Miguel', 'El pastor', 'bishop'], ['Pataldo', 'Todo en ley', 'pawn'], 
-    ['EdUTroN', 'Guitarriemos', 'king'], ['Patorzún', 'A casa vamos', 'knight'], 
-    ['Elías', 'Con todo', 'rook'], ['Nicolás', 'Clandestino romántico', 'pawn'], 
-    ['Gabo', 'Mejorando día a día', 'bishop'], ['Salva', 'No te confíes', 'knight'],
-    ['Maxi', 'Inquieta promesa', 'pawn']
-  ];
-  var TOTAL_MEMBERS = MEMBERS.length;
+  var MEMBERS = [];
+  var TOTAL_MEMBERS = 0;
+  var MEMBER_PRESENTATION = {
+    'fundador-maestro-chu': ['MF Referente y panzón', 'king'],
+    'fundador-mi-ganzo': ['Clandestino´s best one', 'knight'],
+    'fundador-alvaro-t': ['El profe', 'rook'],
+    'fundador-m-julio': ['El fantasma de Purén', 'knight'],
+    'fundador-jc': ['Leyenda porteña', 'king'],
+    'fundador-sergenevich': ['Entusiastas anécdotas', 'bishop'],
+    'fundador-pedro': ['El papá de Maxi', 'knight'],
+    'fundador-master-ivan': ['Papá pitufo', 'bishop'],
+    'fundador-alejandro': ['Choro del puerto', 'knight'],
+    'fundador-paolo': ['La promesa', 'pawn'],
+    'fundador-godoy': ['El mejor', 'rook'],
+    'fundador-claudio-g': ['El constructor del tablero', 'rook'],
+    'fundador-claudio-m': ['Faith no More', 'pawn'],
+    'fundador-malu': ['The queen', 'queen'],
+    'fundador-gino': ['From L.A.', 'pawn'],
+    'fundador-hector': ['Te busca Aquiles', 'bishop'],
+    'fundador-miguel': ['El pastor', 'bishop'],
+    'fundador-pataldo': ['Todo en ley', 'pawn'],
+    'fundador-edutron': ['Guitarriemos', 'king'],
+    'fundador-patorzun': ['A casa vamos', 'knight'],
+    'fundador-elias': ['Con todo', 'rook'],
+    'fundador-nicolas': ['Clandestino romántico', 'pawn'],
+    'fundador-gabo': ['Mejorando día a día', 'bishop'],
+    'fundador-salva': ['No te confíes', 'knight'],
+    'fundador-maxi': ['Inquieta promesa', 'pawn']
+  };
 
   var SECTIONS = [
     ['superficie', 'Superficie'], ['quienes', 'Quiénes somos'], ['mision', 'Misión'],
@@ -60,16 +73,41 @@
     document.querySelectorAll('[data-piece]').forEach(function (el) { el.innerHTML = icon(el.getAttribute('data-piece')); });
 
     var roster = document.getElementById('roster');
+    roster.textContent = '';
     MEMBERS.forEach(function (m) {
       var li = document.createElement('li');
-      li.className = 'rost rv' + (m[2] === 'king' ? ' rost--king' : '');
-      li.innerHTML = '<span class="rost__ico">' + icon(m[2]) + '</span><span><span class="rost__name">' + m[0] + '</span><span class="rost__role">' + m[1] + '</span></span>';
+      li.className = 'rost rv' + (m.piece === 'king' ? ' rost--king' : '');
+      var ico = document.createElement('span');
+      ico.className = 'rost__ico';
+      ico.innerHTML = icon(m.piece);
+      var info = document.createElement('span');
+      var name = document.createElement('span');
+      name.className = 'rost__name';
+      name.textContent = m.name;
+      var role = document.createElement('span');
+      role.className = 'rost__role';
+      role.textContent = m.description;
+      info.appendChild(name);
+      info.appendChild(role);
+      li.appendChild(ico);
+      li.appendChild(info);
       roster.appendChild(li);
     });
+    if (!MEMBERS.length) {
+      var emptyMember = document.createElement('li');
+      emptyMember.className = 'loadcard__message';
+      emptyMember.setAttribute('role', 'status');
+      emptyMember.textContent = G.HomeDataError ? 'No se pudieron cargar los miembros.' : 'No hay miembros registrados.';
+      roster.appendChild(emptyMember);
+    }
+    roster.setAttribute('aria-busy', 'false');
 
     // contador
     tensEl = document.getElementById('dTens'); unitsEl = document.getElementById('dUnits');
     counterEl = document.getElementById('counterBox');
+    document.querySelectorAll('[data-members]').forEach(function (el) {
+      el.textContent = String(TOTAL_MEMBERS);
+    });
     var i, s = '';
     for (i = 0; i <= Math.floor(TOTAL_MEMBERS / 10); i++) s += '<b>' + i + '</b>'; tensEl.innerHTML = s;
     s = ''; for (i = 0; i <= 9; i++) s += '<b>' + i + '</b>'; unitsEl.innerHTML = s;
@@ -99,6 +137,7 @@
 
   /* ---------- Medición (se llama pocas veces) ---------- */
   function measure() {
+    if (!ready) return;
     var sy = window.scrollY || 0, vw = window.innerWidth;
     S.maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
 
@@ -147,6 +186,7 @@
   /* ---------- Frame ---------- */
   var lastY = -1, vhNow = 0, lastDepth = '';
   function frame() {
+    if (!ready) return;
     var sy = window.scrollY || window.pageYOffset || 0;
     S.scrollY = sy;
     var vh = window.innerHeight, vw = window.innerWidth;
@@ -204,6 +244,7 @@
     measure: measure, frame: frame,
     init: function () {
       build();
+      ready = true;
       measure();
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
       window.addEventListener('load', function () { measure(); setTimeout(measure, 600); });
@@ -212,5 +253,20 @@
   };
 
   G.Sea.init();
-  G.UI.init();
+  G.HomeDataPromise.then(function (data) {
+    MEMBERS = data.members.map(function (member) {
+      var presentation = MEMBER_PRESENTATION[member.username] || ['Miembro fundador', 'pawn'];
+      return {
+        name: member.nombre,
+        description: presentation[0],
+        piece: presentation[1]
+      };
+    });
+    TOTAL_MEMBERS = MEMBERS.length;
+    G.UI.init();
+  }).catch(function () {
+    MEMBERS = [];
+    TOTAL_MEMBERS = 0;
+    G.UI.init();
+  });
 })(window.GC = window.GC || {});

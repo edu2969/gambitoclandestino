@@ -498,8 +498,14 @@
     if (b) { e.preventDefault(); open(b.getAttribute('data-analisis')); }
   });
   function fromHash() { var m = /^#analisis=([\w-]+)/.exec(location.hash); if (m) open(m[1]); }
-  window.addEventListener('hashchange', fromHash);
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fromHash); else fromHash();
+  function fromHashWhenReady() {
+    if (!G.HomeDataPromise) return fromHash();
+    G.HomeDataPromise.then(fromHash).catch(function (error) {
+      if (window.console) console.error('[análisis] No se pudo cargar la partida enlazada:', error);
+    });
+  }
+  window.addEventListener('hashchange', fromHashWhenReady);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fromHashWhenReady); else fromHashWhenReady();
 
   G.Analisis = { open: open, close: close };
 })(window.GC = window.GC || {});

@@ -1,20 +1,51 @@
 GAMBITO CLANDESTINO — experiencia de inmersión
 ==============================================
-Uso: descomprime el ZIP y abre index.html con doble clic (funciona sin internet ni servidor).
+El sitio obtiene miembros, actividades y partidas desde MariaDB usando PHP.
+Debe servirse por HTTP desde un servidor con PHP y PDO MySQL; abrir index.html
+con doble clic no permite acceder al endpoint PHP.
 
 Estructura
   index.html          contenido y estructura
   css/style.css       estilos
   js/pieces.js        piezas vectoriales (Path2D -> sprites con brillo)
   js/sea.js           cámara, caída, splash, balanceo, burbujas
-  js/ui.js            entradas laterales, profundímetro, contador 0->12
+  js/ui.js            entradas laterales, profundímetro y contador de miembros
+  js/loadcards.js     tarjetas skeleton y carga del endpoint PHP
+  api/home.php        endpoint JSON de miembros, actividades y partidas
+  config/database.php conexión PDO; carga credenciales fuera de /html
   assets/             logo, paisaje SVG, fuentes (Cinzel, Spectral) y favicon
+
+Configuración PHP
+El archivo de credenciales debe existir en:
+  /home/gambitoc_clandestino/config/database.php
+Debe devolver un arreglo con host, database, username, password y charset.
+config/database.php incluye ese archivo y crea la conexión PDO.
+Restringe el acceso al usuario de la cuenta (permisos 0600); el proceso PHP
+debe ejecutarse con ese usuario. En SSH: chmod 600
+/home/gambitoc_clandestino/config/database.php
+No guardes la contraseña bajo /html ni en el repositorio. La cuenta de MySQL
+debe tener SELECT sobre usuarios, actividades y partidas.
+Importa primero gambito_clandestino.sql en gambitoc_mydb y luego
+gambito_clandestino_datos_iniciales.sql para cargar los registros publicados.
+
+Ejecución local en Windows
+Instala PHP con la extensión pdo_mysql y MariaDB/MySQL. Importa los dos SQL
+anteriores en tu base local y crea un archivo privado fuera del repositorio
+que devuelva el arreglo de conexión. En PowerShell:
+  $env:GC_DB_CONFIG = 'C:\ruta\privada\database.php'
+  php -S 127.0.0.1:8000 -t 'D:\git\gambitoclandestino'
+Abre http://127.0.0.1:8000 (no abras index.html con file://). En Windows,
+protege el archivo privado con permisos NTFS para que solo tu usuario acceda.
+GC_DB_CONFIG solo cambia la ruta del archivo; los datos de conexión siguen
+leyéndose de ese archivo. Si usas la base del hosting, el servidor puede
+bloquear conexiones remotas; en ese caso usa MariaDB local o configura acceso
+remoto de forma segura.
 
 Ajustes rápidos
   Cantidad de piezas:   js/sea.js -> maxN
   Velocidad de caída:   js/sea.js -> updatePiece (gravedad / vmax)
-  Fundadores:          js/ui.js -> MEMBERS (el contador va 0 -> 12)
-  Textos y actividades: index.html
+  Fundadores:          filas de usuarios (presentación visual en js/ui.js)
+  Actividades/partidas: tablas actividades y partidas
 
 Parche móvil (css/mobile-patch.css + js/mobile-patch.js)
   Solo actúa en pantallas <=820px (o táctiles <=1100px). Corrige el scroll horizontal /

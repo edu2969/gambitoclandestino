@@ -1,0 +1,23 @@
+# Configuración de base de datos privada
+config/database.php
+config/database.*.php
+
+# No ignorar database.local.php (se proporciona para desarrollo local)
+!config/database.local.php
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+.vscode/settings.json
+
+# Logs
+*.log
+
+# Archivos temporales
+*.tmp
+*.temp
+.tmp/
+
+# Dependencias (si se usa en el futuro)
+vendor/
+node_modules/

@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/escudo.css">
   <link rel="stylesheet" href="css/mobile-patch.css">
   <link rel="stylesheet" href="css/analisis.css">
+  <link rel="stylesheet" href="css/loadcards.css">
 </head>
 <body>
 
@@ -151,78 +152,37 @@
         <h2 class="rv" data-from="l">Fundadores</h2>
         <p class="rv lead" data-from="r" data-d=".06"><span data-members="f">Veinticinco</span> piezas juegan en el tablero.</p>
       </div>
-      <ul class="roster" id="roster"></ul>
+      <ul class="roster" id="roster" aria-busy="true">
+        <li class="rost loadcard loadcard--member" aria-hidden="true"><span class="loadcard__shine"></span><span class="loadcard__shine"></span></li>
+        <li class="rost loadcard loadcard--member" aria-hidden="true"><span class="loadcard__shine"></span><span class="loadcard__shine"></span></li>
+        <li class="rost loadcard loadcard--member" aria-hidden="true"><span class="loadcard__shine"></span><span class="loadcard__shine"></span></li>
+        <li class="rost loadcard loadcard--member" aria-hidden="true"><span class="loadcard__shine"></span><span class="loadcard__shine"></span></li>
+        <li class="rost loadcard loadcard--member" aria-hidden="true"><span class="loadcard__shine"></span><span class="loadcard__shine"></span></li>
+        <li class="rost loadcard loadcard--member" aria-hidden="true"><span class="loadcard__shine"></span><span class="loadcard__shine"></span></li>
+        <li class="rost loadcard loadcard--member" aria-hidden="true"><span class="loadcard__shine"></span><span class="loadcard__shine"></span></li>
+        <li class="rost loadcard loadcard--member" aria-hidden="true"><span class="loadcard__shine"></span><span class="loadcard__shine"></span></li>
+      </ul>
     </section>
 
     <!-- ===== Actividades ===== -->
     <section class="sec sec--acts" id="actividades">
       <div class="panel panel--wide">
         <h2 class="rv" data-from="r">Actividades</h2>
-        <p class="rv lead" data-from="l" data-d=".06">Las cuatro últimas jugadas del club: tres torneos a la luz del día y una junta que nadie debería mencionar.</p>
+        <p class="rv lead" data-from="l" data-d=".06">Las últimas jugadas del club: torneos a la luz del día y juntas que nadie debería mencionar.</p>
       </div>
 
-      <ol class="acts">
-        <li class="act rv" data-from="l">
-          <time datetime="2026-11-14">14 nov 2026</time>
-          <div class="act__body">
-            <span class="act__kind act__kind--dark"><svg viewBox="0 0 24 60" aria-hidden="true"><use href="#dagger"/></svg>Junta clandestina</span>
-            <h3>Junta seria</h3>
-            <p>Definimos en una grata reunión, quienes somos y qué seremos.
-            </p>
-          </div>
+      <ol class="acts" id="activityCards" aria-busy="true">
+        <li class="act loadcard loadcard--activity" aria-hidden="true">
+          <span class="loadcard__shine loadcard__date"></span>
+          <span class="loadcard__body"><span class="loadcard__shine"></span><span class="loadcard__shine"></span><span class="loadcard__shine"></span></span>
         </li>
-        <li class="act rv" data-from="l">
-          <time datetime="2026-11-05">05 nov 2026</time>
-          <div class="act__body">
-            <span class="act__kind act__kind--dark"><svg viewBox="0 0 24 60" aria-hidden="true"><use href="#dagger"/></svg>Junta clandestina</span>
-            <h3>Qué gran deguste</h3>
-            <p>Manoteamos todos esos relojes, algo salió a la parrilla y el dueño de casa puso el color tinto.
-               Misión cumplida.
-            </p>
-          </div>
+        <li class="act loadcard loadcard--activity" aria-hidden="true">
+          <span class="loadcard__shine loadcard__date"></span>
+          <span class="loadcard__body"><span class="loadcard__shine"></span><span class="loadcard__shine"></span><span class="loadcard__shine"></span></span>
         </li>
-        <li class="act rv" data-from="r">
-          <time datetime="2026-10-24">24 oct 2026</time>
-          <div class="act__body">
-            <span class="act__kind"><span class="act__ico" data-piece="rook"></span>Torneo</span>
-            <h3>Copa Clandestina</h3>
-            <p>Celebramos los 90 años del Club Ajedrez Concepción. Nos presentamos con un equipo y obtuvimos el lugar 11° de entre 22 equipos. Gran torneo. Algo puedes saber acá: 
-              <a href="https://www.facebook.com/100063476413006/posts/1728525779273286/?rdid=2u4RKI9CRyCTl0De#">Puclicación diario Concepción.</a>
-            </p>
-          </div>
-        </li>
-        <li class="act rv" data-from="l">
-          <time datetime="2026-09-10">10 sep 2026</time>
-          <div class="act__body">
-            <span class="act__kind"><span class="act__ico" data-piece="knight"></span>Torneo</span>
-            <h3>Relámpago del Puerto</h3>
-            <p>Elias y Patricio, dos de nuestros valientes, partieron a la batalla en donde triunfaron en el podio. ¡Felicitaciones!.</p>
-          </div>
-        </li>
-        <li class="act rv" data-from="r">
-          <time datetime="2026-05-30">30 may 2026</time>
-          <div class="act__body">
-            <span class="act__kind"><span class="act__ico" data-piece="queen"></span>Torneo</span>
-            <h3>Junta Cerrando Mayo</h3>
-            <p>Otra de esas. Todo bien, todo exquisito, buenas partidas, buenas lecciones, música elixir, qué más pedir.</p>
-          </div>
-        </li>
-        <li class="act act--game rv" data-from="l">
-          <time datetime="2026-04-24">24 abr 2026</time>
-          <div class="act__body">
-            <span class="act__kind"><span class="act__ico" data-piece="knight"></span>Partida analizada</span>
-            <h3>Blitz en casa de Pedro</h3>
-            <p>Sergio contra Pedro, ronda 8, India de Rey. Sacrificio de caballo, peones desbocados y un jaque perpetuo que se escapó por una jugada.
-               Nuestro MI la comentó dos veces: elige cómo quieres revivirla.</p>
-            <div class="act__btns">
-              <button type="button" class="act__btn" data-analisis="blitz-pedro-2026-04-24">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Análisis serio<small>Técnico, con variantes</small></span>
-              </button>
-              <button type="button" class="act__btn act__btn--alt" data-analisis="blitz-pedro-2026-04-24-clandestino">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Modo clandestino<small>Liviano, para disfrutar</small></span>
-              </button>
-            </div>
-          </div>
+        <li class="act loadcard loadcard--activity" aria-hidden="true">
+          <span class="loadcard__shine loadcard__date"></span>
+          <span class="loadcard__body"><span class="loadcard__shine"></span><span class="loadcard__shine"></span><span class="loadcard__shine"></span></span>
         </li>
       </ol>
     </section>
@@ -322,12 +282,13 @@
 
   <script src="js/pieces.js"></script>
   <script src="js/sea.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/mobile-patch.js"></script>
-  <!-- Módulo de análisis de partidas -->
   <script src="js/pgn.js"></script>
   <script src="partidas/blitz-pedro-2026-04-24.js"></script>
   <script src="partidas/blitz-pedro-2026-04-24-clandestino.js"></script>
+  <script src="js/loadcards.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/mobile-patch.js"></script>
+  <!-- Módulo de análisis de partidas -->
   <script src="js/analisis.js"></script>
 </body>
 </html>
