@@ -47,6 +47,11 @@
     'fundador-maxi': ['Inquieta promesa', 'pawn']
   };
 
+  function memberPresentation(username) {
+    return Object.prototype.hasOwnProperty.call(MEMBER_PRESENTATION, username)
+      ? MEMBER_PRESENTATION[username] : null;
+  }
+
   var SECTIONS = [
     ['superficie', 'Superficie'], ['quienes', 'Quiénes somos'], ['mision', 'Misión'],
     ['escudo', 'Significado de<br>nuestro escudo'],
@@ -70,7 +75,10 @@
 
   /* ---------- Construcción de DOM ---------- */
   function build() {
-    document.querySelectorAll('[data-piece]').forEach(function (el) { el.innerHTML = icon(el.getAttribute('data-piece')); });
+    document.querySelectorAll('[data-piece]').forEach(function (el) {
+      var presentation = memberPresentation(el.getAttribute('data-member-username'));
+      el.innerHTML = icon(presentation ? presentation[1] : el.getAttribute('data-piece'));
+    });
 
     var roster = document.getElementById('roster');
     roster.textContent = '';
@@ -255,7 +263,7 @@
   G.Sea.init();
   G.HomeDataPromise.then(function (data) {
     MEMBERS = data.members.map(function (member) {
-      var presentation = MEMBER_PRESENTATION[member.username] || ['Miembro fundador', 'pawn'];
+      var presentation = memberPresentation(member.username) || ['Miembro fundador', 'pawn'];
       return {
         name: member.nombre,
         description: presentation[0],

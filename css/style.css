@@ -154,6 +154,14 @@ p { margin: 0 0 1.1rem; max-width: 62ch; }
 .act__kind svg { width: .9rem; height: 1.9rem; }
 .act h3 { font-size: 1.55rem; margin-bottom: .45rem; color: #fff; }
 .act p { margin: 0; font-size: 1.02rem; line-height: 1.6; }
+.act__participants { margin-top: 1rem; }
+.act__participants-title { margin: 0 0 .45rem; color: var(--silver-d); font: 600 .75rem 'Cinzel', serif; letter-spacing: .12em; text-transform: uppercase; }
+.act__participants-list { display: flex; flex-wrap: wrap; gap: .75rem; list-style: none; margin: 0; padding: 0; }
+.act__participant { display: flex; flex-direction: column; align-items: center; gap: .2rem; width: 5.5rem; max-width: 100%; text-align: center; }
+.act__participant-piece { display: block; width: 1.5rem; height: 2.4rem; color: var(--silver); filter: drop-shadow(0 2px 6px rgba(0,0,0,.65)); }
+.act__participant-piece svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.act__participant-name { color: #eef6fb; font-size: .87rem; line-height: 1.2; overflow-wrap: anywhere; }
+.act__participant-status { color: var(--silver-d); font-size: .75rem; font-style: italic; line-height: 1.2; }
 .act:first-child time { border-right-color: var(--blood); color: #ffd9d4; }
 .act:first-child .act__kind { color: #ff9a90; }
 .act:first-child h3 { text-shadow: 0 0 22px rgba(224,53,43,.55); }

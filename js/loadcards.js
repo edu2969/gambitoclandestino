@@ -148,7 +148,42 @@
     parent.appendChild(buttons);
   }
 
-  function renderActivities(activities, gamesByActivity) {
+  function groupParticipants(rows) {
+    var byActivity = Object.create(null);
+    rows.forEach(function (row) {
+      var id = String(row.actividad_id);
+      (byActivity[id] = byActivity[id] || []).push(row);
+    });
+    return byActivity;
+  }
+
+  function appendParticipants(parent, participants) {
+    if (!participants || !participants.length) return;
+    var section = document.createElement('div');
+    section.className = 'act__participants';
+    addText(section, 'h4', 'act__participants-title', 'Participantes');
+    var list = document.createElement('ul');
+    list.className = 'act__participants-list';
+    participants.forEach(function (participant) {
+      var item = document.createElement('li');
+      item.className = 'act__participant';
+      var piece = document.createElement('span');
+      piece.className = 'act__participant-piece';
+      piece.setAttribute('data-piece', 'pawn');
+      piece.setAttribute('data-member-username', participant.username);
+      piece.setAttribute('aria-hidden', 'true');
+      item.appendChild(piece);
+      addText(item, 'span', 'act__participant-name', participant.nombre);
+      if (participant.estado === 'ausente' || participant.estado === 'cancelado') {
+        addText(item, 'span', 'act__participant-status', participant.estado === 'ausente' ? 'Ausente' : 'Cancelado');
+      }
+      list.appendChild(item);
+    });
+    section.appendChild(list);
+    parent.appendChild(section);
+  }
+
+  function renderActivities(activities, gamesByActivity, participantsByActivity) {
     clear(list);
 
     if (!activities.length) {
@@ -188,6 +223,7 @@
         body.appendChild(link);
       }
 
+      appendParticipants(body, participantsByActivity[String(activity.id)]);
       appendGameButtons(body, gamesByActivity[String(activity.id)]);
       item.appendChild(body);
       list.appendChild(item);
@@ -208,14 +244,15 @@
   }).then(function (response) {
     return response.json().then(function (data) {
       if (!response.ok) throw new Error(data.error || 'Error HTTP ' + response.status);
-      if (!data || !Array.isArray(data.members) || !Array.isArray(data.activities) || !Array.isArray(data.games)) {
+      if (!data || !Array.isArray(data.members) || !Array.isArray(data.activities) ||
+          !Array.isArray(data.participants) || !Array.isArray(data.games)) {
         throw new Error('La respuesta de la base de datos no tiene el formato esperado.');
       }
       return data;
     });
   }).then(function (data) {
     var gamesByActivity = loadGames(data.games);
-    renderActivities(data.activities, gamesByActivity);
+    renderActivities(data.activities, gamesByActivity, groupParticipants(data.participants));
     return data;
   }).catch(function (error) {
     G.HomeDataError = error;

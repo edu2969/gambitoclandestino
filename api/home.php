@@ -35,6 +35,14 @@ try {
          ORDER BY fecha_inicio DESC, actividad_id DESC"
     )->fetchAll();
 
+    $participants = $pdo->query(
+        "SELECT ap.actividad_id, ap.estado, u.username,
+                COALESCE(NULLIF(u.nombre_publico, ''), CONCAT_WS(' ', u.nombre, u.apellidos)) AS nombre
+         FROM actividad_participantes AS ap
+         JOIN usuarios AS u ON u.usuario_id = ap.miembro_id
+         ORDER BY ap.actividad_id, nombre, u.usuario_id"
+    )->fetchAll();
+
     $games = $pdo->query(
         "SELECT partida_id AS id, actividad_id, fecha, titulo,
                 grupo_version, nombre_version, url_audio, pgn
@@ -52,5 +60,6 @@ try {
 respond(200, array(
     'members' => $members,
     'activities' => $activities,
+    'participants' => $participants,
     'games' => $games,
 ));

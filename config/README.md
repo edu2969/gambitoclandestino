@@ -19,10 +19,8 @@ La contraseña puede estar vacía en el entorno local; en producción debe ser n
 
 ## Entorno de Producción
 
-En producción, el sistema busca la configuración en:
-
-1. Variable de entorno `GC_DB_CONFIG` (si está definida)
-2. Ruta por defecto: `config/database.php` en producción
+En producción, el sistema busca la configuración en `../../config/database.php`,
+fuera del directorio público del sitio.
 
 La configuración de producción debe devolver un arreglo con las siguientes claves:
 ```php
@@ -51,4 +49,10 @@ El sistema detecta el entorno local cuando:
 - Los archivos de configuración están protegidos por `.htaccess` para evitar acceso directo
 - En producción, se valida que el archivo tenga permisos 0600 (solo lectura/escritura del propietario)
 - Las contraseñas no se almacenan en el repositorio Git
-- Se recomienda usar variables de entorno en producción
+- Mantén el archivo de credenciales de producción fuera del directorio público.
+
+## Administración
+
+Para habilitar el acceso de superadministradores y conocer los permisos SQL,
+la migración y los requisitos de subida, consulta la sección «Administración»
+de `LEEME.txt`. No se crea una contraseña inicial automáticamente.

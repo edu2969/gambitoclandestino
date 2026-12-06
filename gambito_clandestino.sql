@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
   nombre VARCHAR(100) NOT NULL,
   apellidos VARCHAR(120) NULL,
   nombre_publico VARCHAR(120) NULL,
+  url_avatar VARCHAR(1000) NULL,
   rol ENUM('miembro', 'superadmin') NOT NULL DEFAULT 'miembro',
   estado ENUM('pendiente_activacion', 'activo', 'inactivo', 'suspendido') NOT NULL DEFAULT 'pendiente_activacion',
   fecha_alta DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -34,6 +35,13 @@ CREATE TABLE IF NOT EXISTS usuarios (
   UNIQUE KEY uq_usuarios_email (email),
   KEY idx_usuarios_rol_estado (rol, estado),
   KEY idx_usuarios_nombre (apellidos, nombre)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS acceso_intentos (
+  clave CHAR(64) NOT NULL,
+  intentos INT UNSIGNED NOT NULL DEFAULT 0,
+  ventana_inicio DATETIME NOT NULL,
+  PRIMARY KEY (clave)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS inventario_stock (

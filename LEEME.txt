@@ -11,7 +11,10 @@ Estructura
   js/sea.js           cámara, caída, splash, balanceo, burbujas
   js/ui.js            entradas laterales, profundímetro y contador de miembros
   js/loadcards.js     tarjetas skeleton y carga del endpoint PHP
-  api/home.php        endpoint JSON de miembros, actividades y partidas
+  api/home.php        endpoint JSON de miembros, actividades, participantes y partidas
+  admin.php           acceso y administración de actividades y partidas
+  css/admin.css       estilos de administración
+  uploads/audio/      audios publicados desde la administración
   config/database.php conexión PDO; carga credenciales fuera de /html
   assets/             logo, paisaje SVG, fuentes (Cinzel, Spectral) y favicon
 
@@ -24,20 +27,65 @@ Restringe el acceso al usuario de la cuenta (permisos 0600); el proceso PHP
 debe ejecutarse con ese usuario. En SSH: chmod 600
 /home/gambitoc_clandestino/config/database.php
 No guardes la contraseña bajo /html ni en el repositorio. La cuenta de MySQL
-debe tener SELECT sobre usuarios, actividades y partidas.
+debe tener SELECT sobre usuarios, actividades, actividad_participantes y partidas.
 Importa primero gambito_clandestino.sql en gambitoc_mydb y luego
 gambito_clandestino_datos_iniciales.sql para cargar los registros publicados.
 
+Administración
+El puñal del mapa abre el acceso. Solo pueden entrar usuarios con rol
+superadmin, estado activo y password_hash generado con password_hash() de PHP.
+No se incluye ninguna contraseña inicial. Para crear un administrador, genera
+un hash en un entorno privado con PHP (PASSWORD_DEFAULT) y ejecuta:
+
+  INSERT INTO usuarios (username, nombre, rol, estado, password_hash)
+  VALUES ('admin', 'Administrador', 'superadmin', 'activo', 'HASH_GENERADO');
+
+Sustituye el hash por el resultado; nunca guardes la contraseña en el SQL ni
+la envíes por canales públicos. Para una instalación existente ejecuta
+migracion_acceso_admin.sql y migracion_avatar_usuarios.sql; una instalación
+nueva ya incluye ambos cambios.
+La cuenta de conexión necesita SELECT sobre usuarios y SELECT, INSERT, UPDATE
+y DELETE sobre actividades, partidas, actividad_participantes y acceso_intentos;
+también UPDATE sobre
+usuarios para registrar el último acceso. El limitador permite cinco intentos
+por dirección IP durante 15 minutos. Si hay un proxy, REMOTE_ADDR debe contener
+la IP real mediante configuración confiable del servidor, no cabeceras enviadas
+directamente por el cliente. Protege el sitio con HTTPS.
+
+Primero guarda la actividad; después agrega una o más partidas o versiones.
+En el editor de actividad puedes buscar miembros por nombre o usuario y agregar
+o quitar participantes; los cambios se guardan al guardar la actividad. Los
+nuevos participantes quedan inscritos y los existentes conservan su estado.
+Solo se pueden agregar usuarios que no sean superadministradores.
+Los participantes se muestran en la página principal; los registrados como
+ausentes o cancelados aparecen con su estado.
+El campo opcional usuarios.url_avatar admite rutas locales bajo assets/ o
+uploads/ (por ejemplo, uploads/avatars/foto.jpg); si falta o no carga, se
+muestran las iniciales. La administración de fotos no está incluida.
+El PGN puede escribirse o subirse como texto UTF-8 y se guarda en la base de
+datos. El audio se publica en uploads/audio con un nombre aleatorio; debe estar
+habilitada la escritura por PHP en esa carpeta. Se aceptan MP3, OGG, WAV, M4A
+y WebM de hasta 100 MiB. Configura upload_max_filesize al menos en 100M,
+post_max_size por encima de ese valor y límites equivalentes en el servidor
+web; PHP requiere las extensiones mbstring, fileinfo y pdo_mysql.
+uploads/audio/.htaccess bloquea ejecución de scripts en Apache con AllowOverride
+habilitado. En otros servidores configura explícitamente esa misma protección,
+deshabilita listado de directorios y sirve la carpeta como archivos estáticos.
+No permitas subir archivos mediante otros mecanismos.
+
+Eliminar una actividad borra sus participantes y conserva sus partidas desvinculadas, como indica la
+clave foránea existente; eliminar una partida elimina su registro. Los audios
+anteriores no se borran automáticamente al reemplazar, desvincular o eliminar:
+pueden estar compartidos. El administrador debe revisar y retirar manualmente
+los archivos que ya no se utilicen.
+
 Ejecución local en Windows
 Instala PHP con la extensión pdo_mysql y MariaDB/MySQL. Importa los dos SQL
-anteriores en tu base local y crea un archivo privado fuera del repositorio
-que devuelva el arreglo de conexión. En PowerShell:
-  $env:GC_DB_CONFIG = 'C:\ruta\privada\database.php'
+anteriores en tu base local y configura config/database.local.php. En PowerShell:
   php -S 127.0.0.1:8000 -t 'D:\git\gambitoclandestino'
-Abre http://127.0.0.1:8000 (no abras index.html con file://). En Windows,
-protege el archivo privado con permisos NTFS para que solo tu usuario acceda.
-GC_DB_CONFIG solo cambia la ruta del archivo; los datos de conexión siguen
-leyéndose de ese archivo. Si usas la base del hosting, el servidor puede
+Abre http://127.0.0.1:8000 (no abras index.html con file://). Si usas
+credenciales locales, mantenlas privadas y fuera del control de versiones.
+Si usas la base del hosting, el servidor puede
 bloquear conexiones remotas; en ese caso usa MariaDB local o configura acceso
 remoto de forma segura.
 
