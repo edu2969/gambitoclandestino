@@ -19,13 +19,13 @@ Estructura
   assets/             logo, paisaje SVG, fuentes (Cinzel, Spectral) y favicon
 
 Configuración PHP
-El archivo de credenciales debe existir en:
-  /home/gambitoc_clandestino/config/database.php
+El archivo de credenciales debe existir fuera del directorio público:
+  public_html/../private/database.php
 Debe devolver un arreglo con host, database, username, password y charset.
 config/database.php incluye ese archivo y crea la conexión PDO.
 Restringe el acceso al usuario de la cuenta (permisos 0600); el proceso PHP
 debe ejecutarse con ese usuario. En SSH: chmod 600
-/home/gambitoc_clandestino/config/database.php
+public_html/../private/database.php
 No guardes la contraseña bajo /html ni en el repositorio. La cuenta de MySQL
 debe tener SELECT sobre usuarios, actividades, actividad_participantes y partidas.
 Importa primero gambito_clandestino.sql en gambitoc_mydb y luego
@@ -43,7 +43,9 @@ un hash en un entorno privado con PHP (PASSWORD_DEFAULT) y ejecuta:
 Sustituye el hash por el resultado; nunca guardes la contraseña en el SQL ni
 la envíes por canales públicos. Para una instalación existente ejecuta
 migracion_acceso_admin.sql y migracion_avatar_usuarios.sql; una instalación
-nueva ya incluye ambos cambios.
+nueva ya incluye ambos cambios. La migración de avatares usa sintaxis de
+MariaDB; en MySQL, si aún no existe la columna, ejecuta:
+  ALTER TABLE usuarios ADD COLUMN url_avatar VARCHAR(1000) NULL AFTER nombre_publico;
 La cuenta de conexión necesita SELECT sobre usuarios y SELECT, INSERT, UPDATE
 y DELETE sobre actividades, partidas, actividad_participantes y acceso_intentos;
 también UPDATE sobre
@@ -67,7 +69,8 @@ datos. El audio se publica en uploads/audio con un nombre aleatorio; debe estar
 habilitada la escritura por PHP en esa carpeta. Se aceptan MP3, OGG, WAV, M4A
 y WebM de hasta 100 MiB. Configura upload_max_filesize al menos en 100M,
 post_max_size por encima de ese valor y límites equivalentes en el servidor
-web; PHP requiere las extensiones mbstring, fileinfo y pdo_mysql.
+web; se requiere PHP 7.3 o posterior con las extensiones mbstring, fileinfo y
+pdo_mysql. Se recomienda usar una versión de PHP con soporte vigente.
 uploads/audio/.htaccess bloquea ejecución de scripts en Apache con AllowOverride
 habilitado. En otros servidores configura explícitamente esa misma protección,
 deshabilita listado de directorios y sirve la carpeta como archivos estáticos.

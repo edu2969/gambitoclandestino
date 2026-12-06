@@ -55,6 +55,9 @@ try {
 } catch (RuntimeException $error) {
     error_log('[gambito] Configuración de base de datos: ' . $error->getMessage());
     respond(500, array('error' => 'La conexión de base de datos no está configurada.'));
+} catch (Throwable $error) {
+    error_log('[gambito] Error inesperado en inicio: ' . get_class($error) . ': ' . $error->getMessage());
+    respond(500, array('error' => 'No fue posible consultar los datos del club.'));
 }
 
 respond(200, array(

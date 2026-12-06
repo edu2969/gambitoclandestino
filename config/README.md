@@ -19,11 +19,17 @@ La contraseña puede estar vacía en el entorno local; en producción debe ser n
 
 ## Entorno de Producción
 
-En producción, el sistema busca la configuración en `../../config/database.php`,
+En producción, el sistema busca la configuración en `../../private/database.php`,
 fuera del directorio público del sitio.
+
+La estructura esperada es `public_html/config/database.php` para el conector
+del proyecto y `private/database.php` al mismo nivel que `public_html` para
+las credenciales. Son archivos distintos; no sobrescribas el archivo privado
+al desplegar el sitio.
 
 La configuración de producción debe devolver un arreglo con las siguientes claves:
 ```php
+<?php
 return array(
     'host' => 'hostname',
     'database' => 'nombre_base_datos',
@@ -34,6 +40,8 @@ return array(
 ```
 
 **Requerimientos en Producción**:
+- PHP 7.3 o posterior, con PDO MySQL, mbstring y fileinfo; usa una versión
+  de PHP con soporte vigente.
 - El archivo debe tener permisos `0600` (Unix/Linux)
 - El archivo debe contener solo código PHP válido
 - Debe devolver un arreglo con todas las claves requeridas

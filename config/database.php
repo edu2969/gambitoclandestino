@@ -12,8 +12,8 @@ if ($isLocal) {
     // Entorno local: usar archivo de configuración local
     $privateConfigPath = __DIR__ . '/database.local.php';
 } else {
-    // Producción: usar variable de entorno o ruta por defecto
-    $privateConfigPath = __DIR__ . '/../../config/database.php';
+    // Producción: credenciales fuera del directorio público
+    $privateConfigPath = __DIR__ . '/../../private/database.php';
 }
 
 if (!is_file($privateConfigPath) || !is_readable($privateConfigPath)) {
