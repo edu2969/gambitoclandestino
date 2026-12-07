@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/mobile-patch.css">
   <link rel="stylesheet" href="css/analisis.css">
   <link rel="stylesheet" href="css/loadcards.css">
+  <link rel="stylesheet" href="css/problema.css?v=4">
 </head>
 <body>
 
@@ -44,6 +45,7 @@
         <div class="medal">
           <img src="assets/logo.webp" width="640" height="640" alt="Logo de Gambito Clandestino: rey, dama y caballo de ajedrez" fetchpriority="high">
         </div>
+        <button type="button" class="puzzle-rune" id="puzzleOpen" title="Problema del día" aria-haspopup="dialog"><span aria-hidden="true">♞</span><span>Problema del día</span></button>
         <p class="hero__tag">Club de ajedrez de la región del Bío-Bío</p>
       </div>
     </section>
@@ -264,9 +266,69 @@
         </div>
       </div>
       <p class="legal">© 2026 Gambito Clandestino · Talcahuano</p>
+      <button type="button" class="cookie-settings" id="cookieSettings">Preferencias de cookies</button>
     </footer>
 
   </main>
+
+  <dialog class="puzzle-dialog" id="puzzleDialog" aria-labelledby="puzzleTitle">
+    <div class="puzzle-dialog__head"><h2 id="puzzleTitle">Problema del día</h2><button type="button" id="puzzleClose" aria-label="Cerrar problema">×</button></div>
+    <p id="puzzleIntro"></p>
+    <div class="puzzle-play" id="puzzlePlay" hidden>
+      <div class="puzzle-tools">
+        <button type="button" class="puzzle-tool" id="puzzleReset" title="Intentar de nuevo" aria-label="Intentar de nuevo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="puzzle-tool puzzle-tool--hint" id="puzzleHint" title="Mostrar pista" aria-label="Mostrar pista" aria-haspopup="dialog" aria-controls="puzzleHintDialog" aria-expanded="false" hidden>!</button>
+        <button type="button" class="puzzle-tool" id="puzzleMute" title="Silenciar sonido" aria-label="Silenciar sonido" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9v6h4l5 4V5L7 9z"/>
+            <path class="puzzle-sound-on" d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>
+            <path class="puzzle-sound-off" d="m16 9 5 6m0-6-5 6"/>
+          </svg>
+        </button>
+      </div>
+    <div class="puzzle-board" id="puzzleBoard" hidden>
+      <svg class="an__board" id="puzzleBoardSvg" viewBox="0 0 856 856" aria-hidden="true"></svg>
+      <div class="puzzle-board__squares" id="puzzleSquares" role="group" aria-label="Tablero de ajedrez"></div>
+      <div class="puzzle-reward" id="puzzleReward" role="status" hidden>
+        <svg class="puzzle-reward__cup" viewBox="0 0 100 110" aria-hidden="true">
+          <path d="M22 18H9v8c0 20 12 27 27 27M78 18h13v8c0 20-12 27-27 27" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>
+          <path d="M21 10h58v19c0 22-10 33-24 36v12h14v10H31V77h14V65C31 62 21 51 21 29z" fill="currentColor" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
+          <path d="m50 21 3.8 7.7 8.5 1.2-6.1 6 1.4 8.4-7.6-4-7.6 4 1.4-8.4-6.1-6 8.5-1.2z" fill="#fff" fill-opacity=".72"/>
+          <path d="M27 88h46l4 10H23z" fill="currentColor" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
+        </svg>
+        <span class="sr-only" id="puzzleRewardLabel"></span>
+      </div>
+      <div class="puzzle-promotion" id="puzzlePromotion" role="group" aria-labelledby="puzzlePromotionTitle" hidden>
+        <p id="puzzlePromotionTitle">Elige la pieza para coronar</p>
+        <div class="puzzle-promotion__choices">
+          <button type="button" data-promotion="q" aria-label="Coronar dama"><img alt=""><span>Dama</span></button>
+          <button type="button" data-promotion="r" aria-label="Coronar torre"><img alt=""><span>Torre</span></button>
+          <button type="button" data-promotion="b" aria-label="Coronar alfil"><img alt=""><span>Alfil</span></button>
+          <button type="button" data-promotion="n" aria-label="Coronar caballo"><img alt=""><span>Caballo</span></button>
+        </div>
+        <button type="button" id="puzzlePromotionCancel">Cancelar</button>
+      </div>
+    </div>
+    </div>
+    <p class="puzzle-status" id="puzzleStatus" role="status" aria-live="polite"></p>
+    <p class="puzzle-sound-status" id="puzzleSoundStatus" role="status"></p>
+    <dialog class="puzzle-hint-dialog" id="puzzleHintDialog" aria-labelledby="puzzleHintTitle" aria-describedby="puzzleHintText">
+      <div class="puzzle-hint-dialog__head">
+        <h3 id="puzzleHintTitle">Pista</h3>
+        <button type="button" id="puzzleHintClose" aria-label="Cerrar pista">×</button>
+      </div>
+      <p id="puzzleHintText"></p>
+    </dialog>
+  </dialog>
+
+  <section class="cookie-banner" id="cookieBanner" aria-labelledby="cookieTitle" hidden>
+    <h2 id="cookieTitle">Cookies</h2>
+    <p>Gambito Clandestino usa una cookie necesaria para recordar tu elección y cookies opcionales para guardar el último resultado del problema del día y tu preferencia de sonido en este navegador, durante seis meses. La administración usa además una cookie necesaria de sesión. Puedes jugar sin aceptar las cookies opcionales y cambiar tu elección en cualquier momento.</p>
+    <div><button type="button" id="cookieAccept">Aceptar cookies opcionales</button><button type="button" id="cookieReject">Rechazar cookies opcionales</button></div>
+    <p id="cookieStatus" role="status" aria-live="polite"></p>
+  </section>
 
   <!-- Símbolo: puñal rojo del logo -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -286,6 +348,11 @@
   <script src="js/pieces.js"></script>
   <script src="js/sea.js"></script>
   <script src="js/pgn.js"></script>
+  <script src="js/tablero.js"></script>
+  <script src="js/problema-reglas.js"></script>
+  <script src="js/cookies.js?v=2"></script>
+  <script src="js/problema-sonido.js"></script>
+  <script src="js/problema.js?v=5"></script>
   <script src="partidas/blitz-pedro-2026-04-24.js"></script>
   <script src="partidas/blitz-pedro-2026-04-24-clandestino.js"></script>
   <script src="js/loadcards.js"></script>

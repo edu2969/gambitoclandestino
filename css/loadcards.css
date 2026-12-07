@@ -49,6 +49,9 @@
   list-style: none;
 }
 
+.act__resources { margin-top: 1rem; }
+.act__resources ul { margin: .4rem 0 0; padding-left: 1.3rem; }
+
 @keyframes loadcard-shimmer {
   to { background-position: -150% 0; }
 }

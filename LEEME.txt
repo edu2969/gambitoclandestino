@@ -11,10 +11,20 @@ Estructura
   js/sea.js           cámara, caída, splash, balanceo, burbujas
   js/ui.js            entradas laterales, profundímetro y contador de miembros
   js/loadcards.js     tarjetas skeleton y carga del endpoint PHP
+  js/pgn.js           lector PGN y posiciones FEN
+  js/tablero.js       tablero SVG compartido por análisis y problemas
+  js/problema-reglas.js reglas y validación del problema del día
+  js/problema.js      tablero y resolución del problema del día
+  js/cookies.js       consentimiento y almacenamiento del resultado y sonido
+  js/problema-sonido.js efectos sonoros del problema del día
   api/home.php        endpoint JSON de miembros, actividades, participantes y partidas
+  api/problema.php    problema público de la fecha actual en Chile
   admin.php           acceso y administración de actividades y partidas
   css/admin.css       estilos de administración
+  assets/tortuga-administracion.svg paisaje de la administración
   uploads/audio/      audios publicados desde la administración
+  uploads/avatars/   avatares publicados desde preferencias
+  uploads/recursos/  archivos públicos de actividades
   config/database.php conexión PDO; carga credenciales fuera de /html
   assets/             logo, paisaje SVG, fuentes (Cinzel, Spectral) y favicon
 
@@ -27,9 +37,12 @@ Restringe el acceso al usuario de la cuenta (permisos 0600); el proceso PHP
 debe ejecutarse con ese usuario. En SSH: chmod 600
 public_html/../private/database.php
 No guardes la contraseña bajo /html ni en el repositorio. La cuenta de MySQL
-debe tener SELECT sobre usuarios, actividades, actividad_participantes y partidas.
+debe tener SELECT sobre usuarios, actividades, actividad_participantes, partidas,
+actividad_recursos y problemas_dia.
 Importa primero gambito_clandestino.sql en gambitoc_mydb y luego
 gambito_clandestino_datos_iniciales.sql para cargar los registros publicados.
+Ejecuta también migracion_problemas_dia.sql si deseas cargar el problema de
+ejemplo del 7 de diciembre de 2026; no reemplaza uno ya existente para esa fecha.
 
 Administración
 El puñal del mapa abre el acceso. Solo pueden entrar usuarios con rol
@@ -42,14 +55,15 @@ un hash en un entorno privado con PHP (PASSWORD_DEFAULT) y ejecuta:
 
 Sustituye el hash por el resultado; nunca guardes la contraseña en el SQL ni
 la envíes por canales públicos. Para una instalación existente ejecuta
-migracion_acceso_admin.sql y migracion_avatar_usuarios.sql; una instalación
-nueva ya incluye ambos cambios. La migración de avatares usa sintaxis de
+migracion_acceso_admin.sql, migracion_avatar_usuarios.sql,
+migracion_recursos_actividades.sql y migracion_problemas_dia.sql antes de
+actualizar la aplicación; el esquema nuevo ya incluye las tablas y columnas.
+La migración de avatares usa sintaxis de
 MariaDB; en MySQL, si aún no existe la columna, ejecuta:
   ALTER TABLE usuarios ADD COLUMN url_avatar VARCHAR(1000) NULL AFTER nombre_publico;
-La cuenta de conexión necesita SELECT sobre usuarios y SELECT, INSERT, UPDATE
-y DELETE sobre actividades, partidas, actividad_participantes y acceso_intentos;
-también UPDATE sobre
-usuarios para registrar el último acceso. El limitador permite cinco intentos
+La cuenta de conexión necesita SELECT, INSERT y UPDATE sobre usuarios y SELECT,
+INSERT, UPDATE y DELETE sobre actividades, partidas, actividad_participantes,
+actividad_recursos, problemas_dia y acceso_intentos. El limitador permite cinco intentos
 por dirección IP durante 15 minutos. Si hay un proxy, REMOTE_ADDR debe contener
 la IP real mediante configuración confiable del servidor, no cabeceras enviadas
 directamente por el cliente. Protege el sitio con HTTPS.
@@ -61,26 +75,69 @@ nuevos participantes quedan inscritos y los existentes conservan su estado.
 Solo se pueden agregar usuarios que no sean superadministradores.
 Los participantes se muestran en la página principal; los registrados como
 ausentes o cancelados aparecen con su estado.
-El campo opcional usuarios.url_avatar admite rutas locales bajo assets/ o
-uploads/ (por ejemplo, uploads/avatars/foto.jpg); si falta o no carga, se
-muestran las iniciales. La administración de fotos no está incluida.
+Desde Miembros se pueden crear y editar miembros y cambiar su estado; no se
+eliminan ni se modifican cuentas de superadministrador desde esa sección.
+En Preferencias el administrador puede editar sus datos y subir su avatar como
+JPEG, PNG o WebP (máximo 2 MiB y 4096 × 4096 píxeles). El campo opcional
+usuarios.url_avatar admite rutas locales bajo assets/ o uploads/; si falta o
+no carga, se muestran las iniciales. PHP debe poder escribir en uploads/avatars.
+Como con los audios, los avatares anteriores no se eliminan automáticamente:
+revisa los archivos no utilizados antes de retirarlos manualmente.
 El PGN puede escribirse o subirse como texto UTF-8 y se guarda en la base de
-datos. El audio se publica en uploads/audio con un nombre aleatorio; debe estar
+datos. El lector admite la cabecera FEN para iniciar el análisis desde otra
+posición. El audio se publica en uploads/audio con un nombre aleatorio; debe estar
 habilitada la escritura por PHP en esa carpeta. Se aceptan MP3, OGG, WAV, M4A
 y WebM de hasta 100 MiB. Configura upload_max_filesize al menos en 100M,
 post_max_size por encima de ese valor y límites equivalentes en el servidor
 web; se requiere PHP 7.3 o posterior con las extensiones mbstring, fileinfo y
 pdo_mysql. Se recomienda usar una versión de PHP con soporte vigente.
-uploads/audio/.htaccess bloquea ejecución de scripts en Apache con AllowOverride
+Una actividad guardada admite recursos públicos para descarga: JPEG, PNG,
+WebP, MP3, OGG, WAV, M4A, MP4, WebM, PDF, TXT y PGN. El límite es 100 MiB
+(TXT y PGN, 2 MiB y UTF-8). PHP debe poder escribir en uploads/recursos.
+Desvincular un recurso o eliminar su actividad no borra el archivo físico.
+uploads/audio/.htaccess, uploads/avatars/.htaccess y uploads/recursos/.htaccess bloquean ejecución de scripts en Apache con AllowOverride
 habilitado. En otros servidores configura explícitamente esa misma protección,
-deshabilita listado de directorios y sirve la carpeta como archivos estáticos.
+deshabilita listado de directorios y sirve las carpetas como archivos estáticos.
+En recursos envía además X-Content-Type-Options: nosniff y
+Content-Disposition: attachment; en Apache se requiere mod_headers.
 No permitas subir archivos mediante otros mecanismos.
+Al desplegar en Linux, comprueba los permisos y el propietario de los archivos:
+habitualmente 0644 para archivos públicos PHP, CSS, JS y SVG, y 0755 para sus
+directorios. No apliques esos permisos al archivo privado de credenciales, que
+debe conservar 0600. Asegura que el usuario del servidor pueda leer los archivos
+públicos y escribir únicamente en los directorios de subida autorizados.
 
 Eliminar una actividad borra sus participantes y conserva sus partidas desvinculadas, como indica la
 clave foránea existente; eliminar una partida elimina su registro. Los audios
 anteriores no se borran automáticamente al reemplazar, desvincular o eliminar:
 pueden estar compartidos. El administrador debe revisar y retirar manualmente
 los archivos que ya no se utilicen.
+
+Problema del día y cookies
+Desde Problemas se crea un problema por fecha del calendario de Chile. El PGN
+puede partir de FEN; marca cada respuesta correcta del jugador con ! o !! ($1 o
+$3). Para destacar la mejor con una estrella añade el comentario {[%mejor]}
+después de ! o !!, por ejemplo 1. e4! {[%mejor]}. Marca las incorrectas con ? o ?? ($2 o $4). Las jugadas legales sin marca
+correcta cuentan como error; las ilegales no. Se juega automáticamente la
+primera respuesta del rival. Para problemas de varios pasos marca cada respuesta
+correcta del jugador. Las piezas se pueden arrastrar con ratón o pantalla táctil,
+o mover seleccionando origen y destino con clic o teclado. Al coronar se elige
+la pieza en el tablero. La pista es opcional y aparece en una ventana que se puede cerrar.
+El botón del parlante silencia o activa los efectos del problema.
+El editor valida el PGN en el navegador; requiere JavaScript.
+Al resolver se obtienen 5, 4, 3, 2 o 1 estrellas con 0, 1, 2, 3 o 4 errores,
+respectivamente, y 0 con más de 4. Las copas son de oro, plata, bronce, cobre y
+lata, respectivamente. Es posible volver a intentarlo.
+
+La elección de cookies se recuerda durante seis meses en gc_cookie_consent.
+Solo con aceptación se guardan el último resultado en gc_puzzle_result y la
+preferencia de sonido en gc_puzzle_sound durante seis meses; al rechazar o
+revocar se eliminan. Sin consentimiento, Mute se mantiene solo en la página
+actual. Se puede jugar sin aceptar y
+cambiar la elección desde el pie de página. El inicio de sesión administrativo
+usa una cookie de sesión necesaria. El resultado permanece en el navegador,
+no en el servidor; cambiar el PGN invalida el resultado anterior. Revisa el
+aviso y las obligaciones aplicables al despliegue con asesoría legal.
 
 Ejecución local en Windows
 Instala PHP con la extensión pdo_mysql y MariaDB/MySQL. Importa los dos SQL
@@ -91,6 +148,12 @@ credenciales locales, mantenlas privadas y fuera del control de versiones.
 Si usas la base del hosting, el servidor puede
 bloquear conexiones remotas; en ese caso usa MariaDB local o configura acceso
 remoto de forma segura.
+
+Medición local de consultas
+  php tests/benchmark-participantes.php
+Compara inserciones individuales y por lote de 200 participantes en una tabla
+temporal, sin alterar los datos existentes. Requiere CREATE TEMPORARY TABLES.
+La medición no incluye la latencia HTTP ni el renderizado del navegador.
 
 Ajustes rápidos
   Cantidad de piezas:   js/sea.js -> maxN

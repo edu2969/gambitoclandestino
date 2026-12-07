@@ -104,6 +104,17 @@ function requireGame(PDO $pdo, int $activityId, int $gameId): array
     return $row;
 }
 
+function requireProblem(PDO $pdo, int $id): array
+{
+    $query = $pdo->prepare('SELECT * FROM problemas_dia WHERE problema_id = ?');
+    $query->execute(array($id));
+    $row = $query->fetch();
+    if (!$row) {
+        throw new InvalidArgumentException('El problema ya no existe.');
+    }
+    return $row;
+}
+
 function idParam($input): int
 {
     if (!is_scalar($input) || !preg_match('/^[1-9][0-9]{0,17}$/D', (string) $input)) {
@@ -160,6 +171,11 @@ $games = array();
 $activities = array();
 $members = array();
 $participants = array();
+$resources = array();
+$member = null;
+$profile = null;
+$problem = null;
+$problems = array();
 $page = 'list';
 $activityId = 0;
 
@@ -231,6 +247,132 @@ try {
             header('Location: index.html', true, 303);
             exit;
         }
+        if ($action === 'save_member' || $action === 'save_profile') {
+            $isProfile = $action === 'save_profile';
+            $memberId = $isProfile ? (int) $_SESSION['user_id'] : (empty($_POST['miembro_id']) ? 0 : idParam($_POST['miembro_id']));
+            $username = value('username', 80, true);
+            $name = value('nombre', 100, true);
+            $surname = value('apellidos', 120);
+            $publicName = value('nombre_publico', 120);
+            $email = value('email', 254);
+            if ($email !== null && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                throw new InvalidArgumentException('El correo electrónico no es válido.');
+            }
+            $state = null;
+            if (!$isProfile) {
+                $state = value('estado', 30, true);
+                if (!in_array($state, array('pendiente_activacion', 'activo', 'inactivo', 'suspendido'), true)) {
+                    throw new InvalidArgumentException('Estado de miembro inválido.');
+                }
+            }
+            $oldMember = null;
+            if ($memberId) {
+                $query = $pdo->prepare('SELECT usuario_id, url_avatar FROM usuarios WHERE usuario_id = ? AND rol = ?');
+                $query->execute(array($memberId, $isProfile ? 'superadmin' : 'miembro'));
+                $oldMember = $query->fetch();
+                if (!$oldMember) {
+                    throw new InvalidArgumentException('El usuario ya no está disponible.');
+                }
+            }
+            $newAvatar = null;
+            $avatar = $oldMember['url_avatar'] ?? null;
+            if ($isProfile) {
+                $file = fileInput('avatar', 2 * 1024 * 1024);
+                if ($file) {
+                    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+                    $types = array('image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp');
+                    $image = @getimagesize($file['tmp_name']);
+                    if (!isset($types[$mime]) || !$image || ($image['mime'] ?? '') !== $mime ||
+                        $image[0] > 4096 || $image[1] > 4096) {
+                        throw new InvalidArgumentException('El avatar debe ser JPEG, PNG o WebP válido de hasta 4096 × 4096 píxeles.');
+                    }
+                    $filename = bin2hex(random_bytes(16)) . '.' . $types[$mime];
+                    $newAvatar = __DIR__ . '/uploads/avatars/' . $filename;
+                    if (!move_uploaded_file($file['tmp_name'], $newAvatar)) {
+                        throw new RuntimeException('No se pudo guardar el avatar en uploads/avatars.');
+                    }
+                    $avatar = 'uploads/avatars/' . $filename;
+                } elseif (!empty($_POST['quitar_avatar'])) {
+                    $avatar = null;
+                }
+            }
+            try {
+                if ($isProfile) {
+                    $query = $pdo->prepare("UPDATE usuarios SET username=?, nombre=?, apellidos=?, nombre_publico=?, email=?, url_avatar=? WHERE usuario_id=? AND rol='superadmin' AND estado='activo'");
+                    $query->execute(array($username, $name, $surname, $publicName, $email, $avatar, $memberId));
+                } elseif ($memberId) {
+                    $query = $pdo->prepare("UPDATE usuarios SET username=?, nombre=?, apellidos=?, nombre_publico=?, email=?, estado=? WHERE usuario_id=? AND rol='miembro'");
+                    $query->execute(array($username, $name, $surname, $publicName, $email, $state, $memberId));
+                } else {
+                    $query = $pdo->prepare("INSERT INTO usuarios (username, nombre, apellidos, nombre_publico, email, estado, rol) VALUES (?, ?, ?, ?, ?, ?, 'miembro')");
+                    $query->execute(array($username, $name, $surname, $publicName, $email, $state));
+                    $memberId = (int) $pdo->lastInsertId();
+                }
+            } catch (Throwable $failure) {
+                if ($newAvatar && !unlink($newAvatar)) {
+                    error_log('[gambito] No se pudo retirar el avatar tras un error: ' . $newAvatar);
+                }
+                if ($failure instanceof PDOException && $failure->getCode() === '23000') {
+                    throw new InvalidArgumentException('El usuario o correo ya está registrado.');
+                }
+                throw $failure;
+            }
+            $_SESSION['notice'] = $isProfile ? 'Preferencias guardadas.' : 'Miembro guardado.';
+            redirect($isProfile ? '?perfil=1' : '?miembro=' . $memberId);
+        }
+        if ($action === 'save_problem' || $action === 'delete_problem') {
+            $problemId = empty($_POST['problema_id']) ? 0 : idParam($_POST['problema_id']);
+            if ($problemId) {
+                requireProblem($pdo, $problemId);
+            }
+            if ($action === 'delete_problem') {
+                if (!$problemId || ($_POST['confirmar'] ?? '') !== '1') {
+                    throw new InvalidArgumentException('Confirma la eliminación del problema.');
+                }
+                $pdo->prepare('DELETE FROM problemas_dia WHERE problema_id = ?')->execute(array($problemId));
+                $_SESSION['notice'] = 'Problema eliminado.';
+                redirect('?problemas=1');
+            }
+            $date = value('fecha_problema', 10, true);
+            $parsedDate = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+            if (!$parsedDate || $parsedDate->format('Y-m-d') !== $date) {
+                throw new InvalidArgumentException('La fecha del problema no es válida.');
+            }
+            $title = value('titulo_problema', 180, true);
+            $hint = value('pista', 65535);
+            $pgn = value('pgn', 2000000);
+            $pgnFile = fileInput('archivo_pgn', 2000000);
+            if ($pgnFile) {
+                if (strtolower(pathinfo($pgnFile['name'], PATHINFO_EXTENSION)) !== 'pgn') {
+                    throw new InvalidArgumentException('El archivo debe tener extensión .pgn.');
+                }
+                $pgn = file_get_contents($pgnFile['tmp_name']);
+                if ($pgn === false) {
+                    throw new RuntimeException('No se pudo leer el archivo PGN.');
+                }
+                $pgn = trim($pgn);
+            }
+            if (!$pgn || !mb_check_encoding($pgn, 'UTF-8') || strpos($pgn, "\0") !== false) {
+                throw new InvalidArgumentException('El PGN debe ser texto UTF-8 válido y no estar vacío.');
+            }
+            try {
+                if ($problemId) {
+                    $query = $pdo->prepare('UPDATE problemas_dia SET fecha=?, titulo=?, pista=?, pgn=? WHERE problema_id=?');
+                    $query->execute(array($date, $title, $hint, $pgn, $problemId));
+                } else {
+                    $query = $pdo->prepare('INSERT INTO problemas_dia (fecha, titulo, pista, pgn, creado_por) VALUES (?, ?, ?, ?, ?)');
+                    $query->execute(array($date, $title, $hint, $pgn, $_SESSION['user_id']));
+                    $problemId = (int) $pdo->lastInsertId();
+                }
+            } catch (PDOException $failure) {
+                if ($failure->getCode() === '23000') {
+                    throw new InvalidArgumentException('Ya existe un problema para esa fecha.');
+                }
+                throw $failure;
+            }
+            $_SESSION['notice'] = 'Problema guardado.';
+            redirect('?problema=' . $problemId);
+        }
         if ($action === 'save_activity') {
             $activityId = empty($_POST['id']) ? 0 : idParam($_POST['id']);
             $type = value('tipo', 30, true);
@@ -288,17 +430,90 @@ try {
                 $activityId = (int) $pdo->lastInsertId();
             }
             if ($selectedParticipants !== null) {
-                $remove = $pdo->prepare('DELETE FROM actividad_participantes WHERE actividad_id = ? AND miembro_id = ?');
-                foreach (array_diff($existingParticipants, $selectedParticipants) as $memberId) {
-                    $remove->execute(array($activityId, $memberId));
+                $removedParticipants = array_values(array_diff($existingParticipants, $selectedParticipants));
+                if ($removedParticipants) {
+                    $placeholders = implode(',', array_fill(0, count($removedParticipants), '?'));
+                    $remove = $pdo->prepare("DELETE FROM actividad_participantes WHERE actividad_id = ? AND miembro_id IN ($placeholders)");
+                    $remove->execute(array_merge(array($activityId), $removedParticipants));
                 }
-                $add = $pdo->prepare('INSERT INTO actividad_participantes (actividad_id, miembro_id) VALUES (?, ?)');
-                foreach ($newParticipants as $memberId) {
-                    $add->execute(array($activityId, $memberId));
+                if ($newParticipants) {
+                    $values = array();
+                    foreach ($newParticipants as $memberId) {
+                        $values[] = $activityId;
+                        $values[] = $memberId;
+                    }
+                    $placeholders = implode(',', array_fill(0, count($newParticipants), '(?, ?)'));
+                    $add = $pdo->prepare("INSERT INTO actividad_participantes (actividad_id, miembro_id) VALUES $placeholders");
+                    $add->execute($values);
                 }
             }
             $pdo->commit();
             $_SESSION['notice'] = 'Actividad y participantes guardados. Puedes agregar o editar sus partidas.';
+            redirect('?actividad=' . $activityId);
+        }
+        if ($action === 'add_resource' || $action === 'delete_resource') {
+            $activityId = idParam($_POST['actividad_id'] ?? '');
+            requireActivity($pdo, $activityId);
+            if ($action === 'delete_resource') {
+                if (($_POST['confirmar'] ?? '') !== '1') {
+                    throw new InvalidArgumentException('Confirma que deseas desvincular el recurso.');
+                }
+                $resourceId = idParam($_POST['recurso_id'] ?? '');
+                $query = $pdo->prepare('DELETE FROM actividad_recursos WHERE recurso_id = ? AND actividad_id = ?');
+                $query->execute(array($resourceId, $activityId));
+                if (!$query->rowCount()) {
+                    throw new InvalidArgumentException('El recurso ya no existe en esta actividad.');
+                }
+                $_SESSION['notice'] = 'Recurso desvinculado. El archivo se conserva en el servidor.';
+                redirect('?actividad=' . $activityId);
+            }
+            $title = value('titulo_recurso', 180, true);
+            $file = fileInput('recurso', 100 * 1024 * 1024);
+            if (!$file) {
+                throw new InvalidArgumentException('Selecciona un archivo para el recurso.');
+            }
+            $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+            $formats = array(
+                'jpg' => array('imagen', array('image/jpeg')), 'jpeg' => array('imagen', array('image/jpeg')),
+                'png' => array('imagen', array('image/png')), 'webp' => array('imagen', array('image/webp')),
+                'mp3' => array('audio', array('audio/mpeg')), 'ogg' => array('audio', array('audio/ogg', 'application/ogg')),
+                'wav' => array('audio', array('audio/wav', 'audio/x-wav', 'audio/vnd.wave')),
+                'm4a' => array('audio', array('audio/mp4', 'video/mp4')),
+                'mp4' => array('video', array('video/mp4')), 'webm' => array('video', array('video/webm', 'audio/webm')),
+                'pdf' => array('documento', array('application/pdf')), 'txt' => array('documento', array('text/plain')),
+                'pgn' => array('documento', array('text/plain')),
+            );
+            $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+            if (!isset($formats[$ext]) || !in_array($mime, $formats[$ext][1], true)) {
+                throw new InvalidArgumentException('Formato no admitido o contenido incompatible con la extensión.');
+            }
+            if ($ext === 'txt' || $ext === 'pgn') {
+                if ($file['size'] > 2 * 1024 * 1024) {
+                    throw new InvalidArgumentException('Los documentos de texto no pueden superar 2 MiB.');
+                }
+                $text = file_get_contents($file['tmp_name']);
+                if ($text === false) {
+                    throw new RuntimeException('No se pudo leer el recurso subido.');
+                }
+                if (!mb_check_encoding($text, 'UTF-8') || strpos($text, "\0") !== false) {
+                    throw new InvalidArgumentException('Los documentos de texto deben ser UTF-8 válido.');
+                }
+            }
+            $filename = bin2hex(random_bytes(16)) . '.' . $ext;
+            $path = __DIR__ . '/uploads/recursos/' . $filename;
+            if (!move_uploaded_file($file['tmp_name'], $path)) {
+                throw new RuntimeException('No se pudo guardar el recurso en uploads/recursos.');
+            }
+            try {
+                $query = $pdo->prepare('INSERT INTO actividad_recursos (actividad_id, titulo, tipo, url) VALUES (?, ?, ?, ?)');
+                $query->execute(array($activityId, $title, $formats[$ext][0], 'uploads/recursos/' . $filename));
+            } catch (Throwable $failure) {
+                if (!unlink($path)) {
+                    error_log('[gambito] No se pudo retirar el recurso tras un error: ' . $path);
+                }
+                throw $failure;
+            }
+            $_SESSION['notice'] = 'Recurso publicado.';
             redirect('?actividad=' . $activityId);
         }
         if ($action === 'delete_activity') {
@@ -404,13 +619,45 @@ try {
 
 if ($pdo && !empty($_SESSION['user_id'])) {
     try {
-        if (isset($_GET['actividad'])) {
+        if (isset($_GET['problema'])) {
+            $page = 'problem';
+            $problem = requireProblem($pdo, idParam($_GET['problema']));
+        } elseif (isset($_GET['nuevo_problema'])) {
+            $page = 'problem';
+        } elseif (isset($_GET['problemas'])) {
+            $page = 'problems';
+            $problems = $pdo->query('SELECT problema_id, fecha, titulo FROM problemas_dia ORDER BY fecha DESC')->fetchAll();
+        } elseif (isset($_GET['perfil'])) {
+            $page = 'profile';
+            $query = $pdo->prepare("SELECT usuario_id, username, nombre, apellidos, nombre_publico, email, url_avatar FROM usuarios WHERE usuario_id = ? AND rol = 'superadmin' AND estado = 'activo'");
+            $query->execute(array($_SESSION['user_id']));
+            $profile = $query->fetch();
+            if (!$profile) {
+                throw new InvalidArgumentException('El usuario ya no está disponible.');
+            }
+        } elseif (isset($_GET['miembro'])) {
+            $page = 'member';
+            $query = $pdo->prepare("SELECT usuario_id, username, nombre, apellidos, nombre_publico, email, estado FROM usuarios WHERE usuario_id = ? AND rol = 'miembro'");
+            $query->execute(array(idParam($_GET['miembro'])));
+            $member = $query->fetch();
+            if (!$member) {
+                throw new InvalidArgumentException('El miembro ya no existe.');
+            }
+        } elseif (isset($_GET['nuevo_miembro'])) {
+            $page = 'member';
+        } elseif (isset($_GET['miembros'])) {
+            $page = 'members';
+            $members = $pdo->query("SELECT usuario_id, username, nombre, apellidos, nombre_publico, estado FROM usuarios WHERE rol = 'miembro' ORDER BY COALESCE(NULLIF(nombre_publico, ''), nombre), usuario_id")->fetchAll();
+        } elseif (isset($_GET['actividad'])) {
             $activityId = idParam($_GET['actividad']);
             $activity = requireActivity($pdo, $activityId);
             $page = 'activity';
             $query = $pdo->prepare('SELECT partida_id, titulo, nombre_version FROM partidas WHERE actividad_id = ? ORDER BY fecha, partida_id');
             $query->execute(array($activityId));
             $games = $query->fetchAll();
+            $query = $pdo->prepare('SELECT recurso_id, titulo, tipo, url FROM actividad_recursos WHERE actividad_id = ? ORDER BY recurso_id');
+            $query->execute(array($activityId));
+            $resources = $query->fetchAll();
             if (isset($_GET['partida'])) {
                 $game = requireGame($pdo, $activityId, idParam($_GET['partida']));
                 $page = 'game';
@@ -446,7 +693,27 @@ if ($pdo && !empty($_SESSION['user_id'])) {
 }
 
 if ($error && $_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_SESSION['user_id'])) {
-    if (($_POST['action'] ?? '') === 'save_activity' && $page === 'activity') {
+    if (($_POST['action'] ?? '') === 'save_problem' && $page === 'problem') {
+        $problem = $problem ?? array();
+        foreach (array('fecha_problema' => 'fecha', 'titulo_problema' => 'titulo', 'pista' => 'pista', 'pgn' => 'pgn') as $input => $key) {
+            if (isset($_POST[$input]) && is_string($_POST[$input])) {
+                $problem[$key] = $_POST[$input];
+            }
+        }
+    } elseif ((($_POST['action'] ?? '') === 'save_member' && $page === 'member') ||
+        (($_POST['action'] ?? '') === 'save_profile' && $page === 'profile')) {
+        $formData = $page === 'profile' ? $profile : ($member ?? array());
+        foreach (array('username', 'nombre', 'apellidos', 'nombre_publico', 'email', 'estado') as $key) {
+            if (isset($_POST[$key]) && is_string($_POST[$key])) {
+                $formData[$key] = $_POST[$key];
+            }
+        }
+        if ($page === 'profile') {
+            $profile = $formData;
+        } else {
+            $member = $formData;
+        }
+    } elseif (($_POST['action'] ?? '') === 'save_activity' && $page === 'activity') {
         $activity = $activity ?? array();
         foreach (array('titulo', 'tipo', 'descripcion', 'ubicacion_referencial', 'fecha_inicio', 'fecha_termino', 'url_referencia') as $key) {
             if (isset($_POST[$key]) && is_string($_POST[$key])) {
@@ -517,12 +784,26 @@ function memberAvatar(array $member): void
 </head>
 <body class="admin">
   <main class="admin__main">
+    <?php if (!empty($_SESSION['user_id'])): ?>
+    <nav class="admin__nav" aria-label="Administración">
+      <a href="?miembros=1" class="admin__nav-item<?= in_array($page, array('members', 'member'), true) ? ' is-active' : '' ?>"<?= in_array($page, array('members', 'member'), true) ? ' aria-current="page"' : '' ?> title="Miembros">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></svg><span>Miembros</span>
+      </a>
+      <a href="admin.php" class="admin__nav-item<?= in_array($page, array('list', 'activity', 'game'), true) ? ' is-active' : '' ?>"<?= in_array($page, array('list', 'activity', 'game'), true) ? ' aria-current="page"' : '' ?> title="Actividades">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span>Actividades</span>
+      </a>
+      <a href="?problemas=1" class="admin__nav-item<?= in_array($page, array('problems', 'problem'), true) ? ' is-active' : '' ?>"<?= in_array($page, array('problems', 'problem'), true) ? ' aria-current="page"' : '' ?> title="Problemas del día">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5c0 4-2 6-5 6S7 13 7 9zM7 6H3v2c0 3 2 4 5 4M17 6h4v2c0 3-2 4-5 4M12 15v4M8 21h8M9 19h6"/></svg><span>Problemas</span>
+      </a>
+      <a href="?perfil=1" class="admin__nav-item<?= $page === 'profile' ? ' is-active' : '' ?>"<?= $page === 'profile' ? ' aria-current="page"' : '' ?> title="Preferencias">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.7 2.4 2 .8 2.2-1.2 2.8 2.8-1.2 2.2.8 2L23 13v3l-2.4.7-.8 2 1.2 2.2-2.8 2.8-2.2-1.2-2 .8L13 25h-2l-.7-2.4-2-.8-2.2 1.2-2.8-2.8 1.2-2.2-.8-2L1 15v-3l2.4-.7.8-2L3 7.1l2.8-2.8L8 5.5l2-.8z" transform="translate(0 -2)"/><circle cx="12" cy="12" r="3"/></svg><span>Preferencias</span>
+      </a>
+      <form method="post"><input type="hidden" name="csrf" value="<?= h(csrf()) ?>"><input type="hidden" name="action" value="logout"><button class="admin__nav-item" title="Cerrar sesión"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M13 8l4 4-4 4M8 12h9"/></svg><span>Salir</span></button></form>
+    </nav>
+    <?php endif; ?>
     <header class="admin__header">
       <a href="index.html"><img src="assets/logo.webp" alt="Gambito Clandestino" class="admin__logo"></a>
       <div><p class="admin__eyebrow">Gambito Clandestino</p><h1>La sala clandestina</h1></div>
-      <?php if (!empty($_SESSION['user_id'])): ?>
-      <form method="post"><input type="hidden" name="csrf" value="<?= h(csrf()) ?>"><input type="hidden" name="action" value="logout"><button class="admin__button admin__button--quiet">Cerrar sesión</button></form>
-      <?php endif; ?>
     </header>
     <?php if ($error): ?><p class="admin__message admin__message--error" role="alert"><?= h($error) ?></p><?php endif; ?>
     <?php if ($notice): ?><p class="admin__message" role="status"><?= h($notice) ?></p><?php endif; ?>
@@ -540,6 +821,66 @@ function memberAvatar(array $member): void
       </section>
     <?php elseif ($page === 'error'): ?>
       <a href="admin.php">Volver a las actividades</a>
+    <?php elseif ($page === 'problems'): ?>
+      <section class="admin__panel">
+        <div class="admin__section-head"><div><p class="admin__eyebrow">Desafíos del club</p><h2>Problemas del día</h2></div><a class="admin__button" href="?nuevo_problema=1">Nuevo problema</a></div>
+        <?php if (!$problems): ?><p>No hay problemas registrados.</p><?php endif; ?>
+        <ul class="admin__list">
+          <?php foreach ($problems as $item): ?>
+          <li><div><h3><?= field($item, 'titulo') ?></h3><span><?= field($item, 'fecha') ?></span></div><a class="admin__button admin__button--quiet" href="?problema=<?= field($item, 'problema_id') ?>">Editar</a></li>
+          <?php endforeach; ?>
+        </ul>
+      </section>
+    <?php elseif ($page === 'problem'): ?>
+      <section class="admin__panel">
+        <a href="?problemas=1">← Todos los problemas</a>
+        <h2><?= !empty($problem['problema_id']) ? 'Editar problema' : 'Nuevo problema' ?></h2>
+        <form method="post" enctype="multipart/form-data" class="admin__form" data-problem-editor>
+          <input type="hidden" name="csrf" value="<?= h(csrf()) ?>"><input type="hidden" name="action" value="save_problem"><input type="hidden" name="problema_id" value="<?= field($problem, 'problema_id') ?>">
+          <label>Fecha en Chile<input type="date" name="fecha_problema" required value="<?= field($problem, 'fecha') ?>"></label>
+          <label>Título<input name="titulo_problema" maxlength="180" required value="<?= field($problem, 'titulo') ?>"></label>
+          <label>Pista opcional<textarea name="pista" maxlength="65535" rows="3"><?= field($problem, 'pista') ?></textarea></label>
+          <label>PGN<textarea name="pgn" rows="12"><?= field($problem, 'pgn') ?></textarea></label>
+          <label>O subir archivo PGN (UTF-8, máximo 2 MB)<input type="file" name="archivo_pgn" accept=".pgn"></label>
+          <p>Usa FEN para la posición inicial; marca cada respuesta correcta con ! o !! y las erróneas con ? o ??. Para destacar la mejor con una estrella, añade {[%mejor]} después de ! o !!. La primera respuesta del rival se juega automáticamente. El archivo reemplaza el texto.</p>
+          <p data-problem-error role="alert" tabindex="-1"></p>
+          <noscript><p>Activa JavaScript para validar el problema antes de guardarlo.</p></noscript>
+          <button class="admin__button">Guardar problema</button>
+        </form>
+        <?php if (!empty($problem['problema_id'])): ?><form method="post" class="admin__danger"><input type="hidden" name="csrf" value="<?= h(csrf()) ?>"><input type="hidden" name="action" value="delete_problem"><input type="hidden" name="problema_id" value="<?= field($problem, 'problema_id') ?>"><label><input type="checkbox" name="confirmar" value="1" required> Confirmo la eliminación</label><button class="admin__button admin__button--danger">Eliminar problema</button></form><?php endif; ?>
+      </section>
+    <?php elseif ($page === 'members'): ?>
+      <section class="admin__panel">
+        <div class="admin__section-head"><div><p class="admin__eyebrow">El círculo</p><h2>Miembros</h2></div><a class="admin__button" href="?nuevo_miembro=1">Nuevo miembro</a></div>
+        <?php if (!$members): ?><p>No hay miembros registrados.</p><?php endif; ?>
+        <ul class="admin__list">
+          <?php foreach ($members as $item): ?>
+          <li><div><h3><?= h(memberName($item)) ?></h3><span>@<?= field($item, 'username') ?> · <?= h(str_replace('_', ' ', $item['estado'])) ?></span></div><a class="admin__button admin__button--quiet" href="?miembro=<?= h($item['usuario_id']) ?>">Editar</a></li>
+          <?php endforeach; ?>
+        </ul>
+      </section>
+    <?php elseif ($page === 'member' || $page === 'profile'): ?>
+      <?php $isProfile = $page === 'profile'; $person = $isProfile ? $profile : $member; ?>
+      <section class="admin__panel">
+        <?php if (!$isProfile): ?><a href="?miembros=1">← Todos los miembros</a><?php endif; ?>
+        <h2><?= $isProfile ? 'Preferencias' : (!empty($member['usuario_id']) ? 'Editar miembro' : 'Nuevo miembro') ?></h2>
+        <form method="post" enctype="multipart/form-data" class="admin__form">
+          <input type="hidden" name="csrf" value="<?= h(csrf()) ?>">
+          <input type="hidden" name="action" value="<?= $isProfile ? 'save_profile' : 'save_member' ?>">
+          <?php if (!$isProfile): ?><input type="hidden" name="miembro_id" value="<?= field($member, 'usuario_id') ?>"><?php endif; ?>
+          <label>Usuario<input name="username" maxlength="80" required value="<?= field($person, 'username') ?>"></label>
+          <div class="admin__columns"><label>Nombre<input name="nombre" maxlength="100" required value="<?= field($person, 'nombre') ?>"></label><label>Apellidos<input name="apellidos" maxlength="120" value="<?= field($person, 'apellidos') ?>"></label></div>
+          <label>Nombre público<input name="nombre_publico" maxlength="120" value="<?= field($person, 'nombre_publico') ?>"></label>
+          <label>Correo electrónico<input type="email" name="email" maxlength="254" value="<?= field($person, 'email') ?>"></label>
+          <?php if ($isProfile): ?>
+            <?php if (avatarPath($person['url_avatar'] ?? null)): ?><p>Avatar actual: <a href="<?= h(avatarPath($person['url_avatar'])) ?>">ver imagen</a></p><label class="admin__check"><input type="checkbox" name="quitar_avatar" value="1"> Desvincular avatar</label><?php endif; ?>
+            <label>Avatar (JPEG, PNG o WebP; máximo 2 MiB)<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp"></label>
+          <?php else: ?>
+            <label>Estado<select name="estado"><?php foreach (array('pendiente_activacion' => 'Pendiente de activación', 'activo' => 'Activo', 'inactivo' => 'Inactivo', 'suspendido' => 'Suspendido') as $key => $label): ?><option value="<?= h($key) ?>" <?= ($person['estado'] ?? 'pendiente_activacion') === $key ? 'selected' : '' ?>><?= h($label) ?></option><?php endforeach; ?></select></label>
+          <?php endif; ?>
+          <button class="admin__button">Guardar</button>
+        </form>
+      </section>
     <?php elseif ($page === 'list'): ?>
       <section class="admin__panel">
         <div class="admin__section-head"><div><p class="admin__eyebrow">Bitácora del club</p><h2>Actividades</h2></div><a class="admin__button" href="?nueva=1">Nueva actividad</a></div>
@@ -603,6 +944,21 @@ function memberAvatar(array $member): void
           <div class="admin__section-head"><h3>Partidas y versiones</h3><a class="admin__button admin__button--quiet" href="?actividad=<?= h($activityId) ?>&amp;nueva_partida=1">Agregar partida</a></div>
           <ul class="admin__list"><?php foreach ($games as $item): ?><li><div><?= field($item, 'titulo', 'Partida') ?> · <?= field($item, 'nombre_version', 'Análisis') ?></div><a href="?actividad=<?= h($activityId) ?>&amp;partida=<?= h($item['partida_id']) ?>">Editar</a></li><?php endforeach; ?></ul>
           <?php if (!$games): ?><p>Esta actividad todavía no tiene partidas.</p><?php endif; ?>
+          <div class="admin__section-head"><h3>Recursos públicos</h3></div>
+          <p>Los recursos pueden descargarse desde la página principal. Al desvincularlos se conserva el archivo en el servidor.</p>
+          <ul class="admin__list">
+            <?php foreach ($resources as $item): ?>
+            <li><div><?php if (avatarPath($item['url'])): ?><a href="<?= h(avatarPath($item['url'])) ?>" download><?= field($item, 'titulo') ?></a><?php else: ?><?= field($item, 'titulo') ?> (ruta inválida)<?php endif; ?> · <?= field($item, 'tipo') ?></div>
+              <form method="post"><input type="hidden" name="csrf" value="<?= h(csrf()) ?>"><input type="hidden" name="action" value="delete_resource"><input type="hidden" name="actividad_id" value="<?= h($activityId) ?>"><input type="hidden" name="recurso_id" value="<?= field($item, 'recurso_id') ?>"><label><input type="checkbox" name="confirmar" value="1" required> Confirmar</label> <button class="admin__button admin__button--danger">Desvincular</button></form>
+            </li>
+            <?php endforeach; ?>
+          </ul>
+          <form method="post" enctype="multipart/form-data" class="admin__form">
+            <input type="hidden" name="csrf" value="<?= h(csrf()) ?>"><input type="hidden" name="action" value="add_resource"><input type="hidden" name="actividad_id" value="<?= h($activityId) ?>">
+            <label>Título del recurso<input name="titulo_recurso" maxlength="180" required></label>
+            <label>Archivo (JPEG, PNG, WebP, MP3, OGG, WAV, M4A, MP4, WebM, PDF, TXT o PGN; máximo 100 MiB, texto 2 MiB)<input type="file" name="recurso" accept=".jpg,.jpeg,.png,.webp,.mp3,.ogg,.wav,.m4a,.mp4,.webm,.pdf,.txt,.pgn" required></label>
+            <button class="admin__button admin__button--quiet">Agregar recurso</button>
+          </form>
           <form method="post" class="admin__danger"><input type="hidden" name="csrf" value="<?= h(csrf()) ?>"><input type="hidden" name="action" value="delete_activity"><input type="hidden" name="id" value="<?= h($activityId) ?>"><p>Al eliminar la actividad, se borran sus participantes y sus partidas se conservan desvinculadas.</p><label><input type="checkbox" name="confirmar" value="1" required> Confirmo la eliminación</label><button class="admin__button admin__button--danger">Eliminar actividad</button></form>
         <?php endif; ?>
       </section>
@@ -628,5 +984,6 @@ function memberAvatar(array $member): void
     <footer>Gambito Clandestino · Talcahuano</footer>
   </main>
 <?php if ($page === 'activity' && !empty($_SESSION['user_id'])): ?><script src="js/admin-participantes.js" defer></script><?php endif; ?>
+<?php if ($page === 'problem' && !empty($_SESSION['user_id'])): ?><script src="js/pgn.js" defer></script><script src="js/problema-reglas.js" defer></script><script src="js/admin-problema.js" defer></script><?php endif; ?>
 </body>
 </html>

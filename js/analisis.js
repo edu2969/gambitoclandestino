@@ -25,7 +25,7 @@
   var ARROW = { verde: '#3fbf6f', rojo: '#e0352b', amarillo: '#f2c230', azul: '#4aa8e8', green: '#3fbf6f', red: '#e0352b', yellow: '#f2c230', blue: '#4aa8e8' };
 
   var S = { game: null, data: null, cur: null, t: 0, dur: 1, playing: false, flipped: false, audio: null, line: [], idx: -1, last: 0 };
-  var el = {}, pieceEls = {};
+  var el = {}, boardView;
 
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
@@ -87,7 +87,9 @@
 
     el.root = root; el.box = root.querySelector('.an__box');
     ['Eyebrow', 'Title', 'Sub', 'Vers', 'Top', 'Bot', 'Board', 'Sum', 'By', 'Now', 'Moves', 'Play', 'Time', 'Seek', 'Dur', 'Note'].forEach(function (k) { el[k] = document.getElementById('an' + k); });
-    buildBoard();
+    boardView = G.Tablero.create(el.Board);
+    el.hlLayer = boardView.layers.highlights; el.pcLayer = boardView.layers.pieces;
+    el.arLayer = boardView.layers.arrows; el.bdLayer = boardView.layers.badges;
 
     root.addEventListener('click', function (e) {
       if (e.target.closest('[data-close]')) return close();
@@ -125,70 +127,9 @@
   }
 
   /* ---------- Tablero ---------- */
-  // Tablero de madera (assets/tablero-madera.jpg) con marco y piezas Merida (assets/piezas/merida)
-  var FRAME = 28, PIECES = 'assets/piezas/merida/';
-  function buildBoard() {
-    var b = el.Board, defs = svg('defs', {}, b);
-    // veta de madera para el marco
-    var f = svg('filter', { id: 'anGrain', x: 0, y: 0, width: '100%', height: '100%' }, defs);
-    svg('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.006 0.09', numOctaves: 3, seed: 7, result: 'n' }, f);
-    svg('feColorMatrix', { in: 'n', type: 'matrix', values: '0 0 0 0 0.24  0 0 0 0 0.05  0 0 0 0 0.04  0 0 0 0.6 0', result: 'g' }, f);
-    svg('feComposite', { in: 'g', in2: 'SourceGraphic', operator: 'in', result: 'gm' }, f);
-    var mg = svg('feMerge', {}, f);
-    svg('feMergeNode', { in: 'SourceGraphic' }, mg); svg('feMergeNode', { in: 'gm' }, mg);
-
-    svg('rect', { x: 0, y: 0, width: 856, height: 856, fill: '#7a2620', filter: 'url(#anGrain)' }, b);
-    svg('rect', { x: FRAME - 1.5, y: FRAME - 1.5, width: 803, height: 803, fill: 'none', stroke: '#3d0f0c', 'stroke-width': 3 }, b);
-    el.coordLayer = svg('g', { class: 'an__coords' }, b);
-    var inner = svg('g', { transform: 'translate(' + FRAME + ' ' + FRAME + ')' }, b);
-    svg('image', { href: 'assets/tablero-madera.jpg', x: 0, y: 0, width: 800, height: 800, preserveAspectRatio: 'none' }, inner);
-    el.hlLayer = svg('g', {}, inner);
-    el.pcLayer = svg('g', {}, inner);
-    el.arLayer = svg('g', { class: 'an__arrows' }, inner);
-    el.bdLayer = svg('g', {}, inner);
-  }
-
-  function xy(s) {
-    var f = s & 7, r = s >> 3;
-    return S.flipped ? { x: (7 - f) * SQ, y: r * SQ } : { x: f * SQ, y: (7 - r) * SQ };
-  }
-
-  function drawCoords() {
-    var L = el.coordLayer; L.textContent = '';
-    for (var i = 0; i < 8; i++) {
-      var file = S.flipped ? 7 - i : i, rank = S.flipped ? i + 1 : 8 - i;
-      svg('text', { x: FRAME + i * SQ + 50, y: 849, 'text-anchor': 'middle' }, L).textContent = 'ABCDEFGH'[file];
-      svg('text', { x: FRAME / 2, y: FRAME + i * SQ + 57, 'text-anchor': 'middle' }, L).textContent = rank;
-    }
-  }
-
-  function pieceShape(t, c) {
-    return svg('image', { href: PIECES + c + t.toUpperCase() + '.svg', x: 1, y: 1, width: 98, height: 98 });
-  }
-
-  function drawPieces(pos, instant) {
-    var seen = {};
-    for (var s = 0; s < 64; s++) {
-      var p = pos.b[s];
-      if (!p) continue;
-      seen[p.id] = 1;
-      var e = pieceEls[p.id];
-      if (!e || e._t !== p.t + p.c) {
-        if (e) e.remove();
-        e = svg('g', { class: 'an__pc' }, el.pcLayer);
-        e.appendChild(pieceShape(p.t, p.c));
-        e._t = p.t + p.c; pieceEls[p.id] = e;
-        instant = instant || !S.cur;
-        e.style.transition = 'none';
-      }
-      var q = xy(s);
-      if (instant) e.style.transition = 'none';
-      e.style.transform = 'translate(' + q.x + 'px,' + q.y + 'px)';
-      e.classList.remove('is-gone');
-      if (instant || e.style.transition === 'none') { e.getBoundingClientRect(); e.style.transition = ''; }
-    }
-    Object.keys(pieceEls).forEach(function (id) { if (!seen[id]) pieceEls[id].classList.add('is-gone'); });
-  }
+  function xy(s) { return G.Tablero.xy(s, S.flipped); }
+  function drawCoords() { boardView.drawCoords(S.flipped); }
+  function drawPieces(pos, instant) { boardView.drawPieces(pos, S.flipped, instant); }
 
   function drawMarks(n) {
     el.hlLayer.textContent = ''; el.arLayer.textContent = ''; el.bdLayer.textContent = '';
@@ -419,7 +360,7 @@
     S.cur = null; S.t = 0; S.idx = -1; S.flipped = false;
     S.marcas = {};
     Object.keys(data.marcas || {}).forEach(function (k) { S.marcas[P.norm(k)] = data.marcas[k]; });
-    el.pcLayer.textContent = ''; pieceEls = {};
+    boardView.clearPieces();
 
     var h = S.game.headers;
     var date = (h.Date || '').replace(/^(\d{4})\.(\d{2})\.(\d{2})$/, function (_, y, m, d) {

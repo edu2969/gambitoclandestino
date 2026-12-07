@@ -183,7 +183,28 @@
     parent.appendChild(section);
   }
 
-  function renderActivities(activities, gamesByActivity, participantsByActivity) {
+  function appendResources(parent, resources) {
+    if (!resources || !resources.length) return;
+    var section = document.createElement('div');
+    section.className = 'act__resources';
+    addText(section, 'h4', 'act__participants-title', 'Recursos');
+    var list = document.createElement('ul');
+    resources.forEach(function (resource) {
+      if (typeof resource.url !== 'string' || !/^uploads\/recursos\/[a-f0-9]{32}\.[a-z0-9]+$/.test(resource.url)) return;
+      var item = document.createElement('li');
+      var link = document.createElement('a');
+      link.href = resource.url;
+      link.setAttribute('download', '');
+      link.textContent = resource.titulo;
+      item.appendChild(link);
+      list.appendChild(item);
+    });
+    if (!list.firstChild) return;
+    section.appendChild(list);
+    parent.appendChild(section);
+  }
+
+  function renderActivities(activities, gamesByActivity, participantsByActivity, resourcesByActivity) {
     clear(list);
 
     if (!activities.length) {
@@ -224,6 +245,7 @@
       }
 
       appendParticipants(body, participantsByActivity[String(activity.id)]);
+      appendResources(body, resourcesByActivity[String(activity.id)]);
       appendGameButtons(body, gamesByActivity[String(activity.id)]);
       item.appendChild(body);
       list.appendChild(item);
@@ -245,14 +267,14 @@
     return response.json().then(function (data) {
       if (!response.ok) throw new Error(data.error || 'Error HTTP ' + response.status);
       if (!data || !Array.isArray(data.members) || !Array.isArray(data.activities) ||
-          !Array.isArray(data.participants) || !Array.isArray(data.games)) {
+          !Array.isArray(data.participants) || !Array.isArray(data.games) || !Array.isArray(data.resources)) {
         throw new Error('La respuesta de la base de datos no tiene el formato esperado.');
       }
       return data;
     });
   }).then(function (data) {
     var gamesByActivity = loadGames(data.games);
-    renderActivities(data.activities, gamesByActivity, groupParticipants(data.participants));
+    renderActivities(data.activities, gamesByActivity, groupParticipants(data.participants), groupParticipants(data.resources));
     return data;
   }).catch(function (error) {
     G.HomeDataError = error;

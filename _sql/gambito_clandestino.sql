@@ -205,6 +205,34 @@ CREATE TABLE IF NOT EXISTS actividad_participantes (
     REFERENCES usuarios (usuario_id) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS actividad_recursos (
+  recurso_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  actividad_id BIGINT UNSIGNED NOT NULL,
+  titulo VARCHAR(180) NOT NULL,
+  tipo ENUM('imagen', 'audio', 'video', 'documento') NOT NULL,
+  url VARCHAR(1000) NOT NULL,
+  creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (recurso_id),
+  KEY idx_recursos_actividad (actividad_id, recurso_id),
+  CONSTRAINT fk_recurso_actividad FOREIGN KEY (actividad_id)
+    REFERENCES actividades (actividad_id) ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS problemas_dia (
+  problema_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  fecha DATE NOT NULL,
+  titulo VARCHAR(180) NOT NULL,
+  pista TEXT NULL,
+  pgn LONGTEXT NOT NULL,
+  creado_por BIGINT UNSIGNED NULL,
+  creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  actualizado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (problema_id),
+  UNIQUE KEY uq_problema_fecha (fecha),
+  CONSTRAINT fk_problema_creado_por FOREIGN KEY (creado_por)
+    REFERENCES usuarios (usuario_id) ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS escalerillas (
   escalerilla_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   nombre VARCHAR(120) NOT NULL,

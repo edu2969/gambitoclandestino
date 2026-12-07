@@ -49,6 +49,10 @@ try {
          FROM partidas
          ORDER BY fecha DESC, partida_id ASC"
     )->fetchAll();
+
+    $resources = $pdo->query(
+        'SELECT actividad_id, titulo, tipo, url FROM actividad_recursos ORDER BY actividad_id, recurso_id'
+    )->fetchAll();
 } catch (PDOException $error) {
     error_log('[gambito] Consulta de inicio: ' . $error->getMessage());
     respond(503, array('error' => 'No fue posible consultar los datos del club.'));
@@ -65,4 +69,5 @@ respond(200, array(
     'activities' => $activities,
     'participants' => $participants,
     'games' => $games,
+    'resources' => $resources,
 ));

@@ -27,3 +27,7 @@ node_modules/
 # Audios publicados por la administración
 uploads/audio/*
 !uploads/audio/.htaccess
+uploads/avatars/*
+!uploads/avatars/.htaccess
+uploads/recursos/*
+!uploads/recursos/.htaccess
