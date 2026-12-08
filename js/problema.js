@@ -53,6 +53,7 @@
     promotion.hidden = true;
     busy = false;
     sound.stop();
+    board.classList.remove('puzzle-board--shake-good', 'puzzle-board--shake-brilliant');
     if (wrongImage) wrongImage.classList.remove('puzzle-piece--wrong');
     if (wrongBadge) wrongBadge.remove();
     if (goodBadge) goodBadge.remove();
@@ -85,37 +86,69 @@
       sound.play('victory');
     }, 1000 + (mate && !reduced ? 900 : 0));
   }
-  function makeBadge(to, symbol, color, className) {
+  function makeBadge(to, symbol, color, className, outline) {
     var point = G.Tablero.xy(to, game.root.pos.turn === 'b');
     var ns = 'http://www.w3.org/2000/svg';
     var badge = document.createElementNS(ns, 'g');
-    badge.setAttribute('class', className);
-    var circle = document.createElementNS(ns, 'circle'), text = document.createElementNS(ns, 'text');
-    var x = Math.min(point.x + 82, 776), y = Math.max(point.y + 18, 24);
-    circle.setAttribute('cx', x); circle.setAttribute('cy', y); circle.setAttribute('r', 25);
-    circle.setAttribute('fill', color); circle.setAttribute('stroke', '#fff'); circle.setAttribute('stroke-width', 3);
-    text.setAttribute('x', x); text.setAttribute('y', y + 10); text.setAttribute('text-anchor', 'middle');
+    badge.setAttribute('class', outline ? 'puzzle-good-mark' : className);
+    var text = document.createElementNS(ns, 'text');
+    var x = outline ? point.x + 50 : Math.min(point.x + 82, 776);
+    var y = outline ? point.y + 50 : Math.max(point.y + 18, 24);
+    if (!outline) {
+      var circle = document.createElementNS(ns, 'circle');
+      circle.setAttribute('cx', x); circle.setAttribute('cy', y); circle.setAttribute('r', 25);
+      circle.setAttribute('fill', color); circle.setAttribute('stroke', '#fff'); circle.setAttribute('stroke-width', 3);
+      badge.appendChild(circle);
+    } else {
+      text.setAttribute('class', 'puzzle-good-mark__text');
+      text.setAttribute('dominant-baseline', 'central');
+    }
+    text.setAttribute('x', x); text.setAttribute('y', outline ? y : y + 10); text.setAttribute('text-anchor', 'middle');
     text.textContent = symbol;
-    badge.appendChild(circle); badge.appendChild(text);
+    badge.appendChild(text);
     boardView.layers.badges.appendChild(badge);
     return badge;
   }
-  function showMistake(from, to) {
-    sound.play('error');
-    busy = true;
+  function shakeBoard(brilliant) {
+    board.classList.remove('puzzle-board--shake-good', 'puzzle-board--shake-brilliant');
+    board.getBoundingClientRect();
+    board.classList.add(brilliant ? 'puzzle-board--shake-brilliant' : 'puzzle-board--shake-good');
+  }
+  function returnPiece(from, to) {
     draw(to);
     var flipped = game.root.pos.turn === 'b';
     boardView.placePiece(current.pos, from, to, flipped);
+    boardView.releasePiece(current.pos, from);
+    draw(from);
+  }
+  function showIllegalMove(from, to) {
+    busy = true;
+    returnPiece(from, to);
+    effectTimer = setTimeout(function () { effectTimer = null; busy = false; }, 320);
+  }
+  function showWrongMove(from, to, capture) {
+    busy = true;
+    draw(to);
+    boardView.placePiece(current.pos, from, to, game.root.pos.turn === 'b');
     wrongImage = boardView.pieceImage(current.pos, from);
-    wrongImage.classList.add('puzzle-piece--wrong');
-    wrongBadge = makeBadge(to, '??', '#cf2027', 'puzzle-error-badge');
-    effectTimer = setTimeout(function () {
-      wrongImage.classList.remove('puzzle-piece--wrong'); wrongImage = null;
-      wrongBadge.remove(); wrongBadge = null;
-      boardView.releasePiece(current.pos, from);
-      draw(from);
-      effectTimer = setTimeout(function () { effectTimer = null; busy = false; }, 320);
-    }, 750);
+    function showIncorrectMark() {
+      wrongBadge = makeBadge(to, '✕', '#cf2027', 'puzzle-error-badge');
+      wrongImage.classList.add('puzzle-piece--wrong');
+      effectTimer = setTimeout(function () {
+        wrongImage.classList.remove('puzzle-piece--wrong');
+        wrongImage = null;
+        wrongBadge.remove();
+        wrongBadge = null;
+        boardView.releasePiece(current.pos, from);
+        draw(from);
+        effectTimer = setTimeout(function () { effectTimer = null; busy = false; }, 320);
+      }, 750);
+    }
+    if (capture) sound.play('capture', showIncorrectMark);
+    else {
+      sound.play('error');
+      showIncorrectMark();
+    }
   }
   function finishReply(animate) {
     var pending = pendingReply, reply = pending.node;
@@ -245,25 +278,29 @@
     if (!isPromotion) promote = null;
     if (!P.canMove(current.pos, from, square, promote)) {
       status.textContent = 'Esa jugada no es legal. No cuenta como error.';
-      showMistake(from, square);
+      showIllegalMove(from, square);
       return;
     }
+    var capture = !!current.pos.b[square] || (moving.t === 'p' && square === current.pos.ep);
     var answer = current.children.find(function (node) {
       return node.from === from && node.to === square && node.promo === promote && rules.correct(node);
     });
     if (!answer) {
       errors++;
       status.textContent = 'Esa no es la solución. Errores: ' + errors + '. Inténtalo otra vez.';
-      showMistake(from, square);
+      showWrongMove(from, square, capture);
       return;
     }
     current = answer;
-    sound.play('correct');
-    var quality = qualities[rules.quality(answer)];
+    var qualityName = rules.quality(answer), quality = qualities[qualityName];
+    var brilliant = answer.nags.indexOf(3) !== -1;
+    if (capture) sound.play('capture');
+    else sound.play(brilliant ? 'explosionStrong' : 'explosion');
+    shakeBoard(brilliant);
     var reply = answer.children[0];
     solved = !reply;
     draw(square);
-    goodBadge = makeBadge(square, quality.symbol, quality.color, 'puzzle-good-badge');
+    goodBadge = makeBadge(square, quality.symbol, quality.color, 'puzzle-good-badge', qualityName === 'buena');
     if (reply) {
       pendingReply = { node: reply, focus: square };
       busy = true;

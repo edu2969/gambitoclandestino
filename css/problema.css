@@ -56,16 +56,36 @@
   animation: puzzle-loading-spin .8s linear infinite;
 }
 @keyframes puzzle-loading-spin { to { transform: rotate(360deg); } }
+.puzzle-board--shake-good { animation: puzzle-board-shake-good .42s ease-in-out; }
+.puzzle-board--shake-brilliant { animation: puzzle-board-shake-brilliant .72s ease-in-out; }
 .puzzle-piece--wrong { transform-box: fill-box; transform-origin: center; animation: puzzle-shake .75s ease-in-out; }
 .puzzle-king--mate { transform-box: fill-box; transform-origin: 50% 80%; animation: puzzle-surrender .9s ease-in forwards; }
 .puzzle-error-badge, .puzzle-good-badge { pointer-events: none; transform-box: fill-box; transform-origin: center; }
 .puzzle-error-badge { animation: puzzle-error-pop .75s ease-out both; }
 .puzzle-good-badge { animation: puzzle-good-pop .35s ease-out both; }
-.puzzle-error-badge text, .puzzle-good-badge text { fill: #fff; font: 800 29px Arial, sans-serif; }
+.puzzle-error-badge text, .puzzle-good-badge text { fill: #fff; font: 900 34px Arial, sans-serif; }
+.puzzle-good-mark { pointer-events: none; transform-box: fill-box; transform-origin: center; animation: puzzle-good-mark-emerge .55s cubic-bezier(.2,1.4,.4,1) both; }
+.puzzle-good-mark__text { fill: #fff; stroke: #174c42; stroke-width: 3px; paint-order: stroke; font: 900 76px Arial, sans-serif; }
 @keyframes puzzle-shake {
   0%, 100% { transform: translateX(0) rotate(0); }
   15%, 45%, 75% { transform: translateX(-8px) rotate(-7deg); }
   30%, 60%, 90% { transform: translateX(8px) rotate(7deg); }
+}
+@keyframes puzzle-good-mark-emerge {
+  0% { opacity: 0; transform: translateY(8px) scale(.25); }
+  65% { opacity: 1; transform: translateY(-2px) scale(1.2); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes puzzle-board-shake-good {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  25%, 75% { transform: translate(-2px, 1px) rotate(-.25deg); }
+  50% { transform: translate(2px, -1px) rotate(.25deg); }
+}
+@keyframes puzzle-board-shake-brilliant {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  15%, 55% { transform: translate(-7px, 3px) rotate(-1.5deg); }
+  30%, 70% { transform: translate(7px, -3px) rotate(1.5deg); }
+  45%, 85% { transform: translate(-4px, -2px) rotate(-.8deg); }
 }
 @keyframes puzzle-surrender {
   0% { transform: rotate(0); }
@@ -99,7 +119,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .puzzle-status.is-loading::before { animation: none; }
-  .puzzle-piece--wrong, .puzzle-error-badge, .puzzle-good-badge, .puzzle-reward__cup { animation: none; }
+  .puzzle-board--shake-good, .puzzle-board--shake-brilliant, .puzzle-piece--wrong, .puzzle-error-badge,
+  .puzzle-good-badge, .puzzle-good-mark, .puzzle-reward__cup { animation: none; }
   .puzzle-king--mate { animation: none; transform: rotate(90deg); }
 }
 .cookie-settings { margin: 1rem 0; }

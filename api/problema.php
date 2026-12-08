@@ -17,6 +17,10 @@ try {
     $query = $pdo->prepare('SELECT problema_id, fecha, titulo, pista, pgn FROM problemas_dia WHERE fecha = ?');
     $query->execute(array($today));
     $problem = $query->fetch();
+    if (!$problem) {
+        $query = $pdo->query('SELECT problema_id, fecha, titulo, pista, pgn FROM problemas_dia ORDER BY fecha DESC, problema_id DESC LIMIT 1');
+        $problem = $query->fetch();
+    }
     if ($problem) {
         $problem['revision'] = hash('sha256', $problem['pgn']);
     }

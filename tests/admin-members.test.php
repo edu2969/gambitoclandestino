@@ -146,6 +146,13 @@ try {
     $published = json_decode($body, true);
     expect($status === 200 && $published['problem']['fecha'] === $today &&
         strlen($published['problem']['revision']) === 64, 'El endpoint no devolvió el problema del día en Chile.');
+    $db->prepare('DELETE FROM problemas_dia WHERE fecha = ?')->execute(array($today));
+    $fallback = $db->query('SELECT problema_id, fecha FROM problemas_dia ORDER BY fecha DESC, problema_id DESC LIMIT 1')->fetch();
+    list($status, $body) = request('http://' . $address . '/api/problema.php', $publicCookie);
+    $published = json_decode($body, true);
+    expect($status === 200 && (int) $published['problem']['problema_id'] === (int) $fallback['problema_id'] &&
+        $published['problem']['fecha'] === $fallback['fecha'] && strlen($published['problem']['revision']) === 64,
+        'El endpoint no usó el último problema cuando no había uno para hoy.');
     list($status) = request($base . '?problema=' . $problemId, $cookie, array('csrf' => $csrf,
         'action' => 'delete_problem', 'problema_id' => $problemId, 'confirmar' => '1'));
     expect($status === 303 && !(int) $db->query('SELECT COUNT(*) FROM problemas_dia WHERE problema_id=' . $problemId)->fetchColumn(), 'No se pudo eliminar el problema.');

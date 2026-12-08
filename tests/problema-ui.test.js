@@ -67,7 +67,11 @@ async function setup(pgn = '1. e4! e5 2. Nf3!', fetchProblem) {
     Cookies: { accepted: () => cookieState.accepted, readResult: () => null, saveResult: () => false,
       readSound: () => null, saveSound: muted => { cookieState.saved.push(muted); return true; } },
     ProblemaSonido: { create: () => ({
-      play(name) { calls.push({ type: 'sound', name }); },
+      play(name, onended) {
+        const call = { type: 'sound', name };
+        if (onended) call.onended = onended;
+        calls.push(call);
+      },
       stop() { calls.push({ type: 'sound-stop' }); },
       setMuted(muted) { calls.push({ type: 'mute', muted }); }
     }) },
@@ -172,12 +176,15 @@ test('resolver varios pasos cuenta solo errores legales y mueve al rival', async
 });
 
 test('arrastrar respeta legalidad, cancelación y evita un segundo clic', async () => {
-  const { elements, calls, click, pointer, advance } = await setup();
+  const { elements, calls, click, pointer, advance, badges } = await setup();
   pointer('pointerdown', 12, 450, 650);
   pointer('pointermove', 12, 450, 350);
   assert.equal(calls.at(-1).type, 'drag');
   pointer('pointerup', 12, 450, 350);
   assert.match(elements.puzzleStatus.textContent, /no es legal/);
+  assert.equal(calls.some(call => call.type === 'sound'), false);
+  assert.equal(badges.children.length, 0);
+  assert.ok(calls.some(call => call.type === 'release'));
   click(36);
   advance(1070);
   pointer('pointerdown', 11, 350, 650);
@@ -270,17 +277,20 @@ test('pista y mute son controles independientes y la preferencia espera consenti
   assert.deepEqual(cookieState.saved, [true, false]);
 });
 
-test('la jugada errónea se sacude en destino, regresa y bloquea interacción durante la animación', async () => {
+test('una jugada equivocada muestra la cruz y se sacude antes de volver', async () => {
   const { elements, calls, click, advance, badges, images } = await setup();
   click(11); click(27);
-  assert.equal(calls.at(-1).type, 'place');
+  const placeIndex = calls.findIndex(call => call.type === 'place');
+  const releaseIndex = calls.findIndex(call => call.type === 'release');
+  assert.ok(placeIndex !== -1 && releaseIndex === -1);
   assert.equal(badges.children.length, 1);
-  assert.equal(badges.children[0].children[1].textContent, '??');
+  assert.equal(badges.children[0].children[1].textContent, '✕');
   assert.ok([...images.values()][0].classList.contains('puzzle-piece--wrong'));
   click(12); click(28);
   assert.match(elements.puzzleStatus.textContent, /Errores: 1/);
   advance(749);
   assert.equal(badges.children.length, 1);
+  assert.equal(calls.some(call => call.type === 'release'), false);
   advance(1);
   assert.equal(badges.children.length, 0);
   assert.ok(calls.some(call => call.type === 'release'));
@@ -289,12 +299,41 @@ test('la jugada errónea se sacude en destino, regresa y bloquea interacción du
   assert.match(elements.puzzleStatus.textContent, /Jugada buena/);
 });
 
+test('una captura equivocada reproduce su sonido antes de mostrar la cruz', async () => {
+  const pgn = '[FEN "7k/8/8/3p1p2/4P3/8/8/7K w - - 0 1"]\n1. exd5!';
+  const { calls, click, badges, advance, images } = await setup(pgn);
+  click(28); click(37);
+  const capture = calls.find(call => call.type === 'sound' && call.name === 'capture');
+  assert.ok(capture);
+  assert.equal(badges.children.length, 0);
+  assert.equal(calls.some(call => call.type === 'release'), false);
+  capture.onended();
+  assert.equal(badges.children.length, 1);
+  assert.equal(badges.children[0].children[1].textContent, '✕');
+  assert.ok([...images.values()][0].classList.contains('puzzle-piece--wrong'));
+  advance(749);
+  assert.equal(calls.some(call => call.type === 'release'), false);
+  advance(1);
+  assert.equal(badges.children.length, 0);
+  assert.ok(calls.some(call => call.type === 'release'));
+});
+
 test('muestra la valoración correcta antes de la respuesta del rival', async () => {
   for (const [annotation, symbol, label] of [['!', '!', 'Jugada buena'], ['!!', '!!', 'Jugada brillante'], ['! {[%mejor]}', '★', 'La mejor jugada']]) {
-    const { elements, click, advance, badges } = await setup('1. e4' + annotation + ' e5 2. Nf3!');
+    const { elements, calls, click, advance, badges } = await setup('1. e4' + annotation + ' e5 2. Nf3!');
     click(12); click(28);
     assert.match(elements.puzzleStatus.textContent, new RegExp(label));
-    assert.equal(badges.children[0].children[1].textContent, symbol);
+    if (annotation === '!') {
+      assert.equal(badges.children[0].getAttribute('class'), 'puzzle-good-mark');
+      assert.equal(badges.children[0].children.length, 1);
+      assert.equal(badges.children[0].children[0].textContent, symbol);
+    } else {
+      assert.equal(badges.children[0].children[1].textContent, symbol);
+    }
+    const brilliant = annotation === '!!';
+    assert.ok(calls.some(call => call.type === 'sound' && call.name === (brilliant ? 'explosionStrong' : 'explosion')));
+    assert.equal(elements.puzzleBoard.classList.contains('puzzle-board--shake-brilliant'), brilliant);
+    assert.equal(elements.puzzleBoard.classList.contains('puzzle-board--shake-good'), !brilliant);
     advance(899);
     assert.match(elements.puzzleStatus.textContent, /rival responde/);
     advance(1);
