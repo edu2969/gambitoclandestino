@@ -18,7 +18,7 @@
   var names = { p: 'peón', n: 'caballo', b: 'alfil', r: 'torre', q: 'dama', k: 'rey' };
   var medals = ['', 'lata', 'cobre', 'bronce', 'plata', 'oro'];
   var qualities = {
-    buena: { symbol: '!', color: '#5aa83a', text: 'Jugada buena' },
+    buena: { symbol: '!', color: '#1976d2', text: 'Jugada buena' },
     brillante: { symbol: '!!', color: '#19b5a5', text: 'Jugada brillante' },
     mejor: { symbol: '★', color: '#c99519', text: 'La mejor jugada' }
   };
@@ -86,26 +86,18 @@
       sound.play('victory');
     }, 1000 + (mate && !reduced ? 900 : 0));
   }
-  function makeBadge(to, symbol, color, className, outline) {
+  function makeBadge(to, symbol, color, className) {
     var point = G.Tablero.xy(to, game.root.pos.turn === 'b');
     var ns = 'http://www.w3.org/2000/svg';
     var badge = document.createElementNS(ns, 'g');
-    badge.setAttribute('class', outline ? 'puzzle-good-mark' : className);
-    var text = document.createElementNS(ns, 'text');
-    var x = outline ? point.x + 50 : Math.min(point.x + 82, 776);
-    var y = outline ? point.y + 50 : Math.max(point.y + 18, 24);
-    if (!outline) {
-      var circle = document.createElementNS(ns, 'circle');
-      circle.setAttribute('cx', x); circle.setAttribute('cy', y); circle.setAttribute('r', 25);
-      circle.setAttribute('fill', color); circle.setAttribute('stroke', '#fff'); circle.setAttribute('stroke-width', 3);
-      badge.appendChild(circle);
-    } else {
-      text.setAttribute('class', 'puzzle-good-mark__text');
-      text.setAttribute('dominant-baseline', 'central');
-    }
-    text.setAttribute('x', x); text.setAttribute('y', outline ? y : y + 10); text.setAttribute('text-anchor', 'middle');
+    badge.setAttribute('class', className);
+    var circle = document.createElementNS(ns, 'circle'), text = document.createElementNS(ns, 'text');
+    var x = Math.min(point.x + 82, 776), y = Math.max(point.y + 18, 24);
+    circle.setAttribute('cx', x); circle.setAttribute('cy', y); circle.setAttribute('r', 25);
+    circle.setAttribute('fill', color); circle.setAttribute('stroke', '#fff'); circle.setAttribute('stroke-width', 3);
+    text.setAttribute('x', x); text.setAttribute('y', y + 10); text.setAttribute('text-anchor', 'middle');
     text.textContent = symbol;
-    badge.appendChild(text);
+    badge.appendChild(circle); badge.appendChild(text);
     boardView.layers.badges.appendChild(badge);
     return badge;
   }
@@ -300,7 +292,7 @@
     var reply = answer.children[0];
     solved = !reply;
     draw(square);
-    goodBadge = makeBadge(square, quality.symbol, quality.color, 'puzzle-good-badge', qualityName === 'buena');
+    goodBadge = makeBadge(square, quality.symbol, quality.color, 'puzzle-good-badge');
     if (reply) {
       pendingReply = { node: reply, focus: square };
       busy = true;

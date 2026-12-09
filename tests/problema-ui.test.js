@@ -324,9 +324,10 @@ test('muestra la valoración correcta antes de la respuesta del rival', async ()
     click(12); click(28);
     assert.match(elements.puzzleStatus.textContent, new RegExp(label));
     if (annotation === '!') {
-      assert.equal(badges.children[0].getAttribute('class'), 'puzzle-good-mark');
-      assert.equal(badges.children[0].children.length, 1);
-      assert.equal(badges.children[0].children[0].textContent, symbol);
+      assert.equal(badges.children[0].getAttribute('class'), 'puzzle-good-badge');
+      assert.equal(badges.children[0].children.length, 2);
+      assert.equal(badges.children[0].children[0].getAttribute('fill'), '#1976d2');
+      assert.equal(badges.children[0].children[1].textContent, symbol);
     } else {
       assert.equal(badges.children[0].children[1].textContent, symbol);
     }
