@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="css/analisis.css">
   <link rel="stylesheet" href="css/loadcards.css">
   <link rel="stylesheet" href="css/problema.css?v=5">
+  <link rel="stylesheet" href="css/visitas.css">
 </head>
 <body>
 
@@ -266,6 +267,12 @@
         </div>
       </div>
       <p class="legal">© 2026 Gambito Clandestino · Talcahuano</p>
+      <div class="visit-counter" id="siteVisits">
+        <p class="visit-counter__label">Visitas al sitio</p>
+        <div class="visit-counter__digits" aria-hidden="true"></div>
+        <span class="sr-only visit-counter__accessible" role="status">Cargando visitas al sitio.</span>
+        <p class="visit-counter__error" role="status"></p>
+      </div>
       <button type="button" class="cookie-settings" id="cookieSettings">Preferencias de cookies</button>
     </footer>
 
@@ -274,6 +281,12 @@
   <dialog class="puzzle-dialog" id="puzzleDialog" aria-labelledby="puzzleTitle">
     <div class="puzzle-dialog__head"><h2 id="puzzleTitle">Problema del día</h2><button type="button" id="puzzleClose" aria-label="Cerrar problema">×</button></div>
     <p id="puzzleIntro"></p>
+    <div class="visit-counter visit-counter--puzzle" id="puzzleVisits" hidden>
+      <p class="visit-counter__label">Visitas a este problema</p>
+      <div class="visit-counter__digits" aria-hidden="true"></div>
+      <span class="sr-only visit-counter__accessible" role="status">Cargando visitas al problema.</span>
+      <p class="visit-counter__error" role="status"></p>
+    </div>
     <div class="puzzle-play" id="puzzlePlay" hidden>
       <div class="puzzle-tools">
         <button type="button" class="puzzle-tool" id="puzzleReset" title="Intentar de nuevo" aria-label="Intentar de nuevo">
@@ -325,7 +338,7 @@
 
   <section class="cookie-banner" id="cookieBanner" aria-labelledby="cookieTitle" hidden>
     <h2 id="cookieTitle">Cookies</h2>
-    <p>Gambito Clandestino usa una cookie necesaria para recordar tu elección y cookies opcionales para guardar el último resultado del problema del día y tu preferencia de sonido en este navegador, durante seis meses. La administración usa además una cookie necesaria de sesión. Puedes jugar sin aceptar las cookies opcionales y cambiar tu elección en cualquier momento.</p>
+    <p>Gambito Clandestino usa una cookie necesaria para recordar tu elección y cookies opcionales para guardar el último resultado del problema del día y tu preferencia de sonido durante seis meses. Con tu aceptación, también usa cookies de sesión para contar una visita al sitio y una por cada problema visto. Los totales son públicos y no identifican a las personas. La administración usa además una cookie necesaria de sesión. Puedes jugar sin aceptar las cookies opcionales y cambiar tu elección en cualquier momento.</p>
     <div><button type="button" id="cookieAccept">Aceptar cookies opcionales</button><button type="button" id="cookieReject">Rechazar cookies opcionales</button></div>
     <p id="cookieStatus" role="status" aria-live="polite"></p>
   </section>
@@ -350,9 +363,10 @@
   <script src="js/pgn.js"></script>
   <script src="js/tablero.js"></script>
   <script src="js/problema-reglas.js"></script>
-  <script src="js/cookies.js?v=2"></script>
+  <script src="js/cookies.js?v=3"></script>
+  <script src="js/visitas.js"></script>
   <script src="js/problema-sonido.js"></script>
-  <script src="js/problema.js?v=6"></script>
+  <script src="js/problema.js?v=7"></script>
   <script src="partidas/blitz-pedro-2026-04-24.js"></script>
   <script src="partidas/blitz-pedro-2026-04-24-clandestino.js"></script>
   <script src="js/loadcards.js"></script>

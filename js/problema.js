@@ -331,6 +331,7 @@
   }
   function open() {
     dialog.showModal();
+    if (G.Visitas) G.Visitas.clearProblemView();
     var request = ++loadSerial;
     title.textContent = 'Problema del día';
     status.textContent = 'Cargando problema…';
@@ -372,9 +373,11 @@
             if (P.isCheckmate(current.pos)) fallKing(true);
             showReward(true);
           }
+          if (G.Visitas) G.Visitas.showProblem(problem.problema_id);
           return;
         }
         setup(data.problem);
+        if (G.Visitas) G.Visitas.showProblem(problem.problema_id);
       }).catch(function (error) {
         if (request !== loadSerial || !dialog.open) return;
         status.classList.remove('is-loading');

@@ -16,9 +16,11 @@ Estructura
   js/problema-reglas.js reglas y validación del problema del día
   js/problema.js      tablero y resolución del problema del día
   js/cookies.js       consentimiento y almacenamiento del resultado y sonido
+  js/visitas.js       presentación y actualización de los contadores de visitas
   js/problema-sonido.js efectos sonoros del problema del día
   api/home.php        endpoint JSON de miembros, actividades, participantes y partidas
   api/problema.php    problema público de la fecha actual en Chile
+  api/visitas.php     contadores públicos y cookies de sesión de visitas
   admin.php           acceso y administración de actividades y partidas
   css/admin.css       estilos de administración
   assets/tortuga-administracion.svg paisaje de la administración
@@ -26,7 +28,7 @@ Estructura
   uploads/avatars/   avatares publicados desde preferencias
   uploads/recursos/  archivos públicos de actividades
   config/database.php conexión PDO; carga credenciales fuera de /html
-  assets/             logo, paisaje SVG, fuentes (Cinzel, Spectral) y favicon
+  assets/             logo, paisaje SVG, fuentes (Cinzel, Spectral), manual-pgn.pdf y su fuente HTML, favicon
 
 Configuración PHP
 El archivo de credenciales debe existir fuera del directorio público:
@@ -58,6 +60,8 @@ la envíes por canales públicos. Para una instalación existente ejecuta
 migracion_acceso_admin.sql, migracion_avatar_usuarios.sql,
 migracion_recursos_actividades.sql y migracion_problemas_dia.sql antes de
 actualizar la aplicación; el esquema nuevo ya incluye las tablas y columnas.
+Ejecuta también migracion_contadores_visitas.sql. La cuenta de conexión necesita
+SELECT, INSERT y UPDATE sobre contadores_visitas.
 La migración de avatares usa sintaxis de
 MariaDB; en MySQL, si aún no existe la columna, ejecuta:
   ALTER TABLE usuarios ADD COLUMN url_avatar VARCHAR(1000) NULL AFTER nombre_publico;
@@ -129,7 +133,9 @@ Al resolver se obtienen 5, 4, 3, 2 o 1 estrellas con 0, 1, 2, 3 o 4 errores,
 respectivamente, y 0 con más de 4. Las copas son de oro, plata, bronce, cobre y
 lata, respectivamente. Es posible volver a intentarlo.
 
-La elección de cookies se recuerda durante seis meses en gc_cookie_consent.
+La elección de cookies se recuerda durante seis meses en gc_cookie_consent_v2.
+Se solicita nuevamente a quienes aceptaron la versión anterior del aviso,
+porque el uso de cookies opcionales ahora incluye los contadores.
 Solo con aceptación se guardan el último resultado en gc_puzzle_result y la
 preferencia de sonido en gc_puzzle_sound durante seis meses; al rechazar o
 revocar se eliminan. Sin consentimiento, Mute se mantiene solo en la página
@@ -138,6 +144,15 @@ cambiar la elección desde el pie de página. El inicio de sesión administrativ
 usa una cookie de sesión necesaria. El resultado permanece en el navegador,
 no en el servidor; cambiar el PGN invalida el resultado anterior. Revisa el
 aviso y las obligaciones aplicables al despliegue con asesoría legal.
+
+Con aceptación, PHP emite cookies HttpOnly de sesión para contar una visita al
+sitio y una por cada problema abierto durante la sesión del navegador. Los
+totales acumulados se guardan en MariaDB, sin identificadores personales, y
+se muestran también sin consentimiento. Al rechazar se eliminan las cookies
+de visitas; no se puede descontar una visita ya agregada a los totales.
+Los conteos son aproximados: dependen de que el navegador acepte las cookies
+y de su definición de sesión. El contador de problema pertenece al problema
+mostrado, incluso cuando se utiliza el último disponible como alternativa.
 
 Ejecución local en Windows
 Instala PHP con la extensión pdo_mysql y MariaDB/MySQL. Importa los dos SQL

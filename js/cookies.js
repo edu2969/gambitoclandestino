@@ -2,7 +2,7 @@
   'use strict';
   var banner = document.getElementById('cookieBanner');
   var status = document.getElementById('cookieStatus');
-  var consentKey = 'gc_cookie_consent', resultKey = 'gc_puzzle_result', soundKey = 'gc_puzzle_sound';
+  var consentKey = 'gc_cookie_consent_v2', resultKey = 'gc_puzzle_result', soundKey = 'gc_puzzle_sound';
   var lifetime = 60 * 60 * 24 * 180;
 
   function read(name) {

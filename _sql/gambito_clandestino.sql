@@ -44,6 +44,12 @@ CREATE TABLE IF NOT EXISTS acceso_intentos (
   PRIMARY KEY (clave)
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS contadores_visitas (
+  clave VARCHAR(64) NOT NULL,
+  total BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (clave)
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS inventario_stock (
   stock_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   categoria ENUM('tablero', 'pieza', 'bolsa', 'mantel', 'otro') NOT NULL,

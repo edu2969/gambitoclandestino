@@ -3,8 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-function setup(blocked = false) {
-  const store = new Map(), events = {};
+function setup(blocked = false, initialCookies = []) {
+  const store = new Map(initialCookies), events = {};
   const elements = {};
   for (const id of ['cookieBanner', 'cookieStatus', 'cookieAccept', 'cookieReject', 'cookieSettings']) {
     elements[id] = { hidden: id === 'cookieBanner', textContent: '', addEventListener(type, cb) { this[type] = cb; }, focus() {} };
@@ -36,7 +36,7 @@ test('sin consentimiento no guarda resultados; rechazar guarda solo la elección
   assert.equal(store.size, 0);
   elements.cookieReject.click();
   assert.equal(cookies.accepted(), false);
-  assert.equal(store.has('gc_cookie_consent'), true);
+  assert.equal(store.has('gc_cookie_consent_v2'), true);
   assert.equal(store.has('gc_puzzle_result'), false);
 });
 
@@ -63,5 +63,11 @@ test('informa si el navegador bloquea guardar la elección', () => {
   elements.cookieAccept.click();
   assert.equal(elements.cookieBanner.hidden, false);
   assert.match(elements.cookieStatus.textContent, /no permitió/);
+  assert.equal(cookies.accepted(), false);
+});
+
+test('solicita consentimiento nuevamente para el nuevo uso de visitas', () => {
+  const { elements, cookies } = setup(false, [['gc_cookie_consent', 'accepted']]);
+  assert.equal(elements.cookieBanner.hidden, false);
   assert.equal(cookies.accepted(), false);
 });

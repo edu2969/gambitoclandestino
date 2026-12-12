@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual de notación PGN — Gambito Clandestino</title>
+<style>
+@font-face{font-family:Spectral;src:url("fonts/spectral-latin-400-normal.woff2")}@font-face{font-family:Spectral;src:url("fonts/spectral-latin-600-normal.woff2");font-weight:600}@font-face{font-family:Spectral;src:url("fonts/spectral-latin-400-italic.woff2");font-style:italic}@font-face{font-family:Cinzel;src:url("fonts/cinzel-latin-600-normal.woff2");font-weight:600}@font-face{font-family:Cinzel;src:url("fonts/cinzel-latin-800-normal.woff2");font-weight:800}
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Spectral,Georgia,serif;color:#e8edf0;font-size:10pt;line-height:1.43;-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#061521}
+.page{height:297mm;position:relative;overflow:hidden;padding:20mm 15mm 17mm;page-break-after:always;break-after:page;isolation:isolate}
+.page:last-child{page-break-after:auto;break-after:auto}
+.page:before{content:"";position:absolute;z-index:-2;inset:0;background-image:linear-gradient(180deg,rgba(2,15,27,.91),rgba(3,19,30,.94)),url("tortuga-administracion.svg");background-size:cover;background-position:center}
+.page:after{content:"";position:absolute;z-index:-1;inset:7mm;border:1px solid rgba(234,239,237,.11);pointer-events:none}
+.pagehead,.pagefoot{position:absolute;left:15mm;right:15mm;display:flex;justify-content:space-between;align-items:center;color:#aabdc7;font:600 7.5pt Cinzel,Georgia,serif;letter-spacing:.1em;text-transform:uppercase}
+.pagehead{top:7mm;padding-bottom:2.5mm;border-bottom:1px solid rgba(231,237,239,.22)}
+.pagefoot{bottom:7mm;padding-top:2mm;border-top:1px solid rgba(231,237,239,.2);letter-spacing:.04em;text-transform:none;font-family:Spectral,Georgia,serif;font-weight:400}
+h1,h2,h3,h4{font-family:Cinzel,Georgia,serif;margin:0;color:#fff;line-height:1.2}
+h1{font-size:30pt;letter-spacing:.04em}h2{font-size:20pt;margin:0 0 4mm}h3{font-size:12pt;color:#ffd29a;margin:4mm 0 1.5mm}h4{font-size:10pt;color:#a8d8e6;margin:2.5mm 0 1mm}
+p{margin:0 0 2.5mm}ul,ol{margin:1mm 0 3mm;padding-left:5mm}li{margin:0 0 1.1mm}
+.eyebrow{font:600 8pt Cinzel,Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:#ffbd78;margin-bottom:2mm}
+.lead{font-size:12pt;line-height:1.48;color:#e1e9ed}
+.muted{color:#afc1cb}.small{font-size:8.5pt}.tiny{font-size:7.5pt}
+.accent{color:#ffd29a;font-weight:600}.code{font:9pt Consolas,"Courier New",monospace;color:#ffe1b9}
+.box{background:rgba(4,23,36,.86);border:1px solid rgba(164,205,218,.26);border-left:3px solid #e7a36f;padding:3mm 4mm;margin:2.5mm 0;border-radius:1mm}
+.note{background:rgba(94,57,31,.36);border-color:rgba(255,195,132,.35);border-left-color:#ffbd78}
+.good{background:rgba(24,87,75,.38);border-left-color:#65c79b}
+.tagline{font:600 8pt Cinzel,Georgia,serif;letter-spacing:.12em;text-transform:uppercase;color:#afc1cb}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.columns3{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
+.card{background:rgba(2,15,27,.64);border:1px solid rgba(219,232,237,.17);padding:3mm 3.5mm;border-radius:1mm}
+.card h3{margin-top:0}
+table{width:100%;border-collapse:collapse;font-size:8.8pt;line-height:1.22;margin:2mm 0 3mm}
+th{text-align:left;color:#ffd29a;font:600 7.5pt Cinzel,Georgia,serif;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid rgba(255,210,154,.5);padding:1.35mm 1.6mm}
+td{vertical-align:top;padding:1.2mm 1.6mm;border-bottom:1px solid rgba(220,233,238,.12)}
+tr:nth-child(even) td{background:rgba(225,237,241,.035)}
+.nag-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 5mm}
+.nag-grid table{margin:1mm 0}
+.nag-grid td:first-child{width:11mm;white-space:nowrap;color:#ffd29a;font:8pt Consolas,"Courier New",monospace}
+.label{color:#ffd29a;font:600 7.5pt Cinzel,Georgia,serif;letter-spacing:.08em;text-transform:uppercase}
+.arrow-demo{display:flex;align-items:center;gap:3mm;padding:2mm 0}
+.swatch{display:inline-block;width:3mm;height:3mm;border-radius:50%;margin-right:1mm}
+.cover{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8mm 8mm 15mm}
+.cover:before{background-image:linear-gradient(180deg,rgba(2,13,23,.54),rgba(2,13,23,.85)),url("tortuga-administracion.svg")}
+.cover:after{inset:7mm;border:1px solid rgba(255,210,154,.55)}
+.cover .pagehead,.cover .pagefoot{left:10mm;right:10mm}
+.cover .pagehead{top:7mm}.cover .pagefoot{bottom:7mm}
+.logo{width:59mm;height:59mm;object-fit:contain;filter:drop-shadow(0 5px 16px rgba(0,0,0,.7));margin:1mm 0 8mm}
+.cover h1{max-width:160mm;text-shadow:0 3px 14px #000}
+.cover .subtitle{font-size:15pt;color:#f2c99e;margin:4mm 0 8mm}
+.cover .lead{max-width:130mm}
+.cover .meta{margin-top:16mm;color:#c5d3d9;font-size:9pt}
+.sample{white-space:pre-wrap;overflow-wrap:anywhere;font:8pt/1.48 Consolas,"Courier New",monospace;color:#d9e8ed;background:rgba(1,10,19,.78);border:1px solid rgba(164,205,218,.27);padding:4mm;margin:2mm 0;border-radius:1mm}
+.toc{display:grid;grid-template-columns:1fr 1fr;gap:1mm 7mm}
+.toc div{border-bottom:1px solid rgba(220,233,238,.13);padding:1.1mm 0;color:#dce7eb}
+.toc b{color:#ffd29a;font:600 8pt Cinzel,Georgia,serif;margin-right:2mm}
+.pill{display:inline-block;padding:.5mm 2mm;border-radius:10mm;background:rgba(255,210,154,.13);border:1px solid rgba(255,210,154,.35);color:#ffd29a;font-size:8pt;margin:0 .5mm}
+.center{text-align:center}
+.sources{overflow-wrap:anywhere}
+@media screen{body{background:#071521}.page{max-width:210mm;margin:10mm auto;padding-left:3mm;padding-right:3mm;box-shadow:0 12px 40px #000}.page:before{inset:0}}
+</style>
+</head>
+<body>
+
+<section class="page cover">
+  <div class="pagehead"><span>Gambito Clandestino</span><span>Guía de ajedrez</span></div>
+  <img class="logo" src="logo.webp" alt="Escudo de Gambito Clandestino">
+  <p class="eyebrow">Manual práctico y referencia</p>
+  <h1>Notación PGN</h1>
+  <p class="subtitle">Cómo leer, escribir y anotar una partida</p>
+  <p class="lead">Cabeceras, jugadas, comentarios, variantes, símbolos de evaluación, posiciones FEN, relojes y marcas visuales.</p>
+  <p class="meta">Edición del club · Diciembre de 2026<br>Con notas específicas sobre el lector de Gambito Clandestino</p>
+  <div class="pagefoot"><span>La Tortuga · Talcahuano</span><span>1</span></div>
+</section>
+
+<section class="page">
+  <div class="pagehead"><span>01 · Primeros pasos</span><span>Manual PGN</span></div>
+  <p class="eyebrow">Un archivo de texto, una partida completa</p>
+  <h2>Qué es PGN y cómo se organiza</h2>
+  <p class="lead">PGN (<i>Portable Game Notation</i>) es el formato de texto habitual para intercambiar partidas de ajedrez. Combina datos descriptivos y una secuencia de jugadas que puede incluir anotaciones.</p>
+  <div class="columns">
+    <div class="card"><h3>1. Cabeceras</h3><p>Etiquetas entre corchetes que identifican evento, fecha, participantes, resultado, reloj, posición inicial y otros datos.</p><p class="code">[White "Nombre"]</p></div>
+    <div class="card"><h3>2. Movimientos</h3><p>La partida se escribe en SAN: una jugada por turno, numerada desde las blancas. Se añaden comentarios y alternativas si corresponde.</p><p class="code">1. e4 e5 2. Nf3 Nc6</p></div>
+    <div class="card"><h3>3. Final</h3><p>Un marcador cierra la partida y concuerda con la cabecera <span class="code">Result</span>.</p><p class="code">1-0 · 0-1 · 1/2-1/2 · *</p></div>
+    <div class="card"><h3>Una o muchas</h3><p>Un archivo puede reunir varias partidas consecutivas; una línea en blanco suele separarlas. Cada partida tiene sus propias cabeceras y resultado.</p></div>
+  </div>
+  <h3>Mapa de lectura</h3>
+  <div class="toc">
+    <div><b>02</b> Cabeceras y resultados</div><div><b>03</b> Jugadas y SAN</div>
+    <div><b>04</b> Comentarios y variantes</div><div><b>05</b> Símbolos de jugada (NAG 0–9)</div>
+    <div><b>06–08</b> Catálogo completo de NAG</div><div><b>09</b> Posición inicial y FEN</div>
+    <div><b>10</b> Tiempos y relojes</div><div><b>11</b> Flechas y extensiones visuales</div>
+    <div><b>12</b> Ejemplo completo</div><div><b>13</b> Compatibilidad y glosario</div>
+  </div>
+  <div class="box note"><b>Idea clave.</b> El estándar describe el formato; cada programa decide qué elementos entiende, conserva o muestra. Este manual distingue ambas cosas.</div>
+  <div class="pagefoot"><span>Gambito Clandestino · La Tortuga</span><span>2</span></div>
+</section>
+
+<section class="page">
+  <div class="pagehead"><span>02 · Cabeceras</span><span>Identidad de la partida</span></div>
+  <p class="eyebrow">Etiquetas entre corchetes</p>
+  <h2>Datos, participantes y resultado</h2>
+  <p>Una etiqueta tiene la forma <span class="code">[Nombre "valor"]</span>. El nombre distingue mayúsculas y minúsculas; el valor va entre comillas. Las barras invertidas permiten representar comillas o barras dentro del valor.</p>
+  <h3>Las siete etiquetas principales (STR)</h3>
+  <table><thead><tr><th>Etiqueta</th><th>Qué informa</th><th>Ejemplo</th></tr></thead><tbody>
+    <tr><td class="code">Event</td><td>Torneo, encuentro o partida casual.</td><td>"Torneo del Club"</td></tr>
+    <tr><td class="code">Site</td><td>Ciudad, región y país.</td><td>"Talcahuano, CHI"</td></tr>
+    <tr><td class="code">Date</td><td>Fecha local, formato AAAA.MM.DD; ? indica desconocido.</td><td>"2026.12.09"</td></tr>
+    <tr><td class="code">Round</td><td>Ronda o número de partida; puede usar jerarquía como 3.1.</td><td>"1"</td></tr>
+    <tr><td class="code">White</td><td>Nombre de quien lleva blancas.</td><td>"Apellido, Nombre"</td></tr>
+    <tr><td class="code">Black</td><td>Nombre de quien lleva negras.</td><td>"Apellido, Nombre"</td></tr>
+    <tr><td class="code">Result</td><td>Resultado final, exactamente igual al marcador final.</td><td>"1-0"</td></tr>
+  </tbody></table>
+  <div class="columns">
+    <div><h3>Otras etiquetas recomendadas</h3><p>Jugadores: <span class="code">WhiteTitle, BlackTitle, WhiteElo, BlackElo, WhiteUSCF, BlackUSCF, WhiteNA, BlackNA, WhiteType, BlackType</span>. Evento: <span class="code">EventDate, EventSponsor, Section, Stage, Board</span>. Apertura: <span class="code">Opening, Variation, SubVariation, ECO, NIC</span>. Fecha/hora: <span class="code">Time, UTCDate, UTCTime, TimeControl</span>. Posición, cierre y anotación: <span class="code">SetUp, FEN, Termination, Annotator, Mode, PlyCount</span>.</p></div>
+    <div><h3>Extensible</h3><p>Se admiten nombres de cabecera adicionales si el programa que recibe el archivo los conoce. Las etiquetas extra no sustituyen las siete principales en un archivo de intercambio archivístico. Dentro de un valor entre comillas, una barra invertida permite representar comillas o una barra invertida.</p></div>
+  </div>
+  <div class="box good"><b>Resultados:</b> <span class="code">1-0</span> ganan blancas; <span class="code">0-1</span> ganan negras; <span class="code">1/2-1/2</span> tablas; <span class="code">*</span> partida sin resultado conocido, suspendida o no finalizada.</div>
+  <p class="small muted">En formato de exportación estándar, las siete etiquetas aparecen en el orden indicado; las adicionales van después. En importación, muchos lectores aceptan variaciones de orden y espacios.</p>
+  <div class="pagefoot"><span>Gambito Clandestino · La Tortuga</span><span>3</span></div>
+</section>
+
+<section class="page">
+  <div class="pagehead"><span>03 · Jugadas</span><span>SAN · notación algebraica</span></div>
+  <p class="eyebrow">Las piezas se nombran con letras inglesas</p>
+  <h2>Cómo leer una jugada</h2>
+  <table><thead><tr><th>Letra</th><th>Pieza</th><th>Letra</th><th>Pieza</th></tr></thead><tbody>
+  <tr><td class="code">K</td><td>Rey</td><td class="code">P</td><td>Peón (la letra P normalmente se omite)</td></tr>
+  <tr><td class="code">Q</td><td>Dama</td><td class="code">N</td><td>Caballo</td></tr>
+  <tr><td class="code">R</td><td>Torre</td><td class="code">B</td><td>Alfil</td></tr></tbody></table>
+  <div class="columns">
+    <div class="card"><h3>Destino y captura</h3><p>La casilla se escribe con columna <span class="code">a–h</span> y fila <span class="code">1–8</span>. <span class="code">e4</span> es un avance de peón; <span class="code">Nf3</span>, un caballo a f3; <span class="code">Bxe6</span>, un alfil captura en e6. Una captura de peón indica la columna de origen: <span class="code">exd5</span>.</p></div>
+    <div class="card"><h3>Desambiguar</h3><p>Si dos piezas iguales pueden llegar a la misma casilla, se añade la columna, la fila o el origen completo: <span class="code">Nbd2</span>, <span class="code">R1e2</span>, <span class="code">Qh4e1</span>.</p></div>
+    <div class="card"><h3>Casos especiales</h3><p>Enroque corto <span class="code">O-O</span>; largo <span class="code">O-O-O</span>. Al paso se escribe como captura normal. Coronación: <span class="code">e8=Q</span> (también puede ser <span class="code">N</span>, <span class="code">R</span> o <span class="code">B</span>).</p></div>
+    <div class="card"><h3>Jaque y mate</h3><p><span class="code">+</span> indica jaque; <span class="code">#</span>, jaque mate: <span class="code">Qh7#</span>. Son parte de la descripción objetiva de la jugada, no una valoración de su calidad.</p></div>
+  </div>
+  <h3>Números de jugada y ritmo de la línea</h3>
+  <p><span class="code">1. e4 e5 2. Nf3</span>: blancas y negras juegan en el mismo número. Cuando empieza negras, se puede escribir <span class="code">23... Kf7</span>. En una exportación estándar las blancas llevan número; se marca <span class="code">número...</span> para negras cuando hace falta para no perder la referencia.</p>
+  <div class="box note"><b>Mayúsculas importan:</b> <span class="code">N</span> es caballo; <span class="code">n</span> no es una pieza SAN. <span class="code">O-O</span> usa la letra O; muchos lectores también toleran el cero <span class="code">0-0</span>, pero la forma canónica es O.</div>
+  <p class="small muted">En el texto PGN, los espacios y saltos separan elementos. Los signos <span class="code">&lt;</span> y <span class="code">&gt;</span> están reservados para futuras ampliaciones. Una línea que comienza con <span class="code">%</span> en la primera columna es un mecanismo de escape: los lectores estándar ignoran el resto de esa línea; no es una forma portable de comentar la partida.</p>
+  <p class="small muted">En la interfaz de Gambito Clandestino pueden mostrarse letras de piezas adaptadas al español; los archivos PGN conservan SAN internacional.</p>
+  <div class="pagefoot"><span>Gambito Clandestino · La Tortuga</span><span>4</span></div>
+</section>
+
+<section class="page">
+  <div class="pagehead"><span>04 · Comentarios y variantes</span><span>Texto y líneas alternativas</span></div>
+  <p class="eyebrow">La partida también cuenta lo que se pensó</p>
+  <h2>Anotar, explicar, comparar</h2>
+  <h3>Comentarios</h3>
+  <p>El PGN estándar define dos formas: texto entre llaves hasta la llave de cierre, y comentario de punto y coma hasta el fin de esa línea. Los comentarios no se anidan. Suelen ubicarse antes de una jugada (idea general) o después de ella (explicación).</p>
+  <div class="columns">
+    <div class="card"><h3>Llaves</h3><p class="code">{Una idea o explicación.}</p><p>Es la forma más interoperable para añadir texto libre.</p></div>
+    <div class="card"><h3>Punto y coma</h3><p class="code">; comentario hasta el fin de línea</p><p>Es válido según el estándar; cada lector puede tratarlo de manera diferente.</p></div>
+  </div>
+  <h3>Variantes RAV: una alternativa a la línea principal</h3>
+  <p>Una línea entre paréntesis empieza deshaciendo la jugada inmediatamente anterior y proponiendo otra continuación. Puede incluir sus propios comentarios y, en el estándar, anidarse recursivamente.</p>
+  <div class="sample">1. e4 e5 2. Nf3 (2. Bc4 Bc5) Nc6 3. Bb5</div>
+  <p>La línea principal responde <span class="code">2. Nf3</span>; entre paréntesis se analiza <span class="code">2. Bc4</span> desde la misma posición. Las variantes son líneas legales, no una lista de jugadas desconectadas.</p>
+  <div class="box"><b>Orden de lectura:</b> cabeceras → línea principal → comentarios y símbolos junto a las jugadas → alternativas entre paréntesis → marcador final.</div>
+  <h3>Marcador de fin</h3>
+  <p>La secuencia termina con exactamente uno de los cuatro resultados: <span class="code">1-0</span>, <span class="code">0-1</span>, <span class="code">1/2-1/2</span> o <span class="code">*</span>. En PGN, este marcador debe coincidir con <span class="code">[Result "..."]</span>.</p>
+  <div class="box note"><b>Compatibilidad de este sitio:</b> el lector muestra comentarios entre llaves y variantes. El comentario estándar con <span class="code">;</span> no se presenta como texto en la vista actual; evita depender de él si necesitas verlo aquí.</div>
+  <div class="pagefoot"><span>Gambito Clandestino · La Tortuga</span><span>5</span></div>
+</section>
+
+<section class="page">
+  <div class="pagehead"><span>05 · NAG de jugada</span><span>Valoración · 0 a 9</span></div>
+  <p class="eyebrow">NAG = Numeric Annotation Glyph</p>
+  <h2>Buena, dudosa, brillante o error</h2>
+  <p>Un NAG es un número precedido por <span class="code">$</span>. Los NAG del 1 al 9 describen la jugada recién realizada. Los seis signos tradicionales pueden escribirse pegados a SAN; en exportación estándar se convierten al NAG equivalente.</p>
+  <table><thead><tr><th>Signo</th><th>NAG</th><th>Interpretación estándar</th><th>Lectura usual</th></tr></thead><tbody>
+    <tr><td class="code">!</td><td class="code">$1</td><td>Good move</td><td>Buena jugada</td></tr>
+    <tr><td class="code">?</td><td class="code">$2</td><td>Poor move</td><td>Jugada floja o mala</td></tr>
+    <tr><td class="code">!!</td><td class="code">$3</td><td>Very good move</td><td>Excelente; suele llamarse brillante</td></tr>
+    <tr><td class="code">??</td><td class="code">$4</td><td>Very poor move</td><td>Error grave o blunder</td></tr>
+    <tr><td class="code">!?</td><td class="code">$5</td><td>Speculative move</td><td>Especulativa; a menudo interesante</td></tr>
+    <tr><td class="code">?!</td><td class="code">$6</td><td>Questionable move</td><td>Dudosa</td></tr>
+  </tbody></table>
+  <div class="columns">
+    <div class="card"><h3>Más marcas de jugada</h3><p><span class="code">$0</span> anotación nula; normalmente se reserva como marcador y se evita en partidas publicadas.</p><p><span class="code">$7</span> jugada forzada: las demás alternativas pierden rápidamente.</p></div>
+    <div class="card"><h3>Singular y peor</h3><p><span class="code">$8</span> jugada única: no hay alternativas razonables.</p><p><span class="code">$9</span> la peor jugada.</p></div>
+  </div>
+  <div class="sample">1. e4! e5 2. Nf3 $1 Nc6 3. Bb5?! a6 4. Ba4 $3</div>
+  <div class="box note"><b>No confundir:</b> jaque <span class="code">+</span> y mate <span class="code">#</span> son hechos de la posición; <span class="code">!</span> y <span class="code">?</span> son juicios del anotador. Que una jugada tenga un signo no demuestra por sí solo que sea objetivamente correcta.</div>
+  <p class="small muted">Los nombres «brillante», «blunder» o «interesante» no son traducciones universales; los programas pueden elegir etiquetas o iconos distintos para el mismo número.</p>
+  <div class="pagefoot"><span>Gambito Clandestino · La Tortuga</span><span>6</span></div>
+</section>
+
+<section class="page">
+  <div class="pagehead"><span>06 · NAG de posición</span><span>Valores 10–47</span></div>
+  <p class="eyebrow">Una evaluación puede describir la posición</p>
+  <h2>Equilibrio, ventaja y plan</h2>
+  <p class="small">Los NAG 10–135 modifican la valoración de la posición alcanzada. El número identifica el concepto; no es una puntuación numérica de motor.</p>
+  <div class="nag-grid"><div>
+  <table><thead><tr><th>NAG</th><th>Interpretación</th></tr></thead><tbody>
+    <tr><td>10</td><td>Posición con tendencia a tablas</td></tr><tr><td>11</td><td>Igualdad, posición tranquila</td></tr><tr><td>12</td><td>Igualdad, posición activa</td></tr><tr><td>13</td><td>Posición incierta</td></tr>
+    <tr><td>14</td><td>Ligera ventaja blanca</td></tr><tr><td>15</td><td>Ligera ventaja negra</td></tr><tr><td>16</td><td>Ventaja blanca moderada</td></tr><tr><td>17</td><td>Ventaja negra moderada</td></tr><tr><td>18</td><td>Ventaja decisiva blanca</td></tr><tr><td>19</td><td>Ventaja decisiva negra</td></tr><tr><td>20</td><td>Ventaja aplastante blanca</td></tr><tr><td>21</td><td>Ventaja aplastante negra</td></tr>
+    <tr><td>22</td><td>Blancas en zugzwang</td></tr><tr><td>23</td><td>Negras en zugzwang</td></tr>
+    <tr><td>24</td><td>Ligera ventaja de espacio blanca</td></tr><tr><td>25</td><td>Ligera ventaja de espacio negra</td></tr><tr><td>26</td><td>Ventaja de espacio blanca moderada</td></tr><tr><td>27</td><td>Ventaja de espacio negra moderada</td></tr><tr><td>28</td><td>Ventaja decisiva de espacio blanca</td></tr><tr><td>29</td><td>Ventaja decisiva de espacio negra</td></tr>
+  </tbody></table></div><div>
+  <table><thead><tr><th>NAG</th><th>Interpretación</th></tr></thead><tbody>
+    <tr><td>30</td><td>Ligera ventaja blanca de tiempo/desarrollo</td></tr><tr><td>31</td><td>Ligera ventaja negra de tiempo/desarrollo</td></tr><tr><td>32</td><td>Ventaja blanca moderada de tiempo/desarrollo</td></tr><tr><td>33</td><td>Ventaja negra moderada de tiempo/desarrollo</td></tr><tr><td>34</td><td>Ventaja decisiva blanca de tiempo/desarrollo</td></tr><tr><td>35</td><td>Ventaja decisiva negra de tiempo/desarrollo</td></tr>
+    <tr><td>36</td><td>Blancas tienen la iniciativa</td></tr><tr><td>37</td><td>Negras tienen la iniciativa</td></tr><tr><td>38</td><td>Iniciativa duradera blanca</td></tr><tr><td>39</td><td>Iniciativa duradera negra</td></tr>
+    <tr><td>40</td><td>Blancas tienen el ataque</td></tr><tr><td>41</td><td>Negras tienen el ataque</td></tr>
+    <tr><td>42</td><td>Compensación blanca insuficiente por material sacrificado</td></tr><tr><td>43</td><td>Compensación negra insuficiente por material sacrificado</td></tr>
+    <tr><td>44</td><td>Compensación blanca suficiente por material sacrificado</td></tr><tr><td>45</td><td>Compensación negra suficiente por material sacrificado</td></tr>
+    <tr><td>46</td><td>Más que suficiente compensación blanca</td></tr><tr><td>47</td><td>Más que suficiente compensación negra</td></tr>
+  </tbody></table></div></div>
+  <div class="box"><b>Ejemplo:</b> <span class="code">1. e4 e5 $14</span> marca una ligera ventaja blanca en la posición tras <span class="code">1...e5</span>, no una cualidad de la jugada <span class="code">e5</span>.</div>
+  <div class="pagefoot"><span>Gambito Clandestino · La Tortuga</span><span>7</span></div>
+</section>
+
+<section class="page">
+  <div class="pagehead"><span>07 · NAG de posición</span><span>Valores 48–101</span></div>
+  <p class="eyebrow">Control, seguridad y piezas</p>
+  <h2>Evaluar rasgos concretos</h2>
+  <div class="nag-grid"><div>
+  <table><thead><tr><th>NAG</th><th>Interpretación</th></tr></thead><tbody>
+    <tr><td>48</td><td>Ligero control blanco del centro</td></tr><tr><td>49</td><td>Ligero control negro del centro</td></tr><tr><td>50</td><td>Control blanco moderado del centro</td></tr><tr><td>51</td><td>Control negro moderado del centro</td></tr><tr><td>52</td><td>Control blanco decisivo del centro</td></tr><tr><td>53</td><td>Control negro decisivo del centro</td></tr>
+    <tr><td>54</td><td>Ligero control blanco del flanco de rey</td></tr><tr><td>55</td><td>Ligero control negro del flanco de rey</td></tr><tr><td>56</td><td>Control blanco moderado del flanco de rey</td></tr><tr><td>57</td><td>Control negro moderado del flanco de rey</td></tr><tr><td>58</td><td>Control blanco decisivo del flanco de rey</td></tr><tr><td>59</td><td>Control negro decisivo del flanco de rey</td></tr>
+    <tr><td>60</td><td>Ligero control blanco del flanco de dama</td></tr><tr><td>61</td><td>Ligero control negro del flanco de dama</td></tr><tr><td>62</td><td>Control blanco moderado del flanco de dama</td></tr><tr><td>63</td><td>Control negro moderado del flanco de dama</td></tr><tr><td>64</td><td>Control blanco decisivo del flanco de dama</td></tr><tr><td>65</td><td>Control negro decisivo del flanco de dama</td></tr>
+    <tr><td>66</td><td>Primera fila blanca vulnerable</td></tr><tr><td>67</td><td>Primera fila negra vulnerable</td></tr><tr><td>68</td><td>Primera fila blanca bien protegida</td></tr><tr><td>69</td><td>Primera fila negra bien protegida</td></tr>
+    <tr><td>70</td><td>Rey blanco mal protegido</td></tr><tr><td>71</td><td>Rey negro mal protegido</td></tr><tr><td>72</td><td>Rey blanco bien protegido</td></tr><tr><td>73</td><td>Rey negro bien protegido</td></tr>
+    <tr><td>74</td><td>Rey blanco mal situado</td></tr><tr><td>75</td><td>Rey negro mal situado</td></tr><tr><td>76</td><td>Rey blanco bien situado</td></tr><tr><td>77</td><td>Rey negro bien situado</td></tr>
+  </tbody></table></div><div>
+  <table><thead><tr><th>NAG</th><th>Interpretación</th></tr></thead><tbody>
+    <tr><td>78</td><td>Estructura de peones blanca muy débil</td></tr><tr><td>79</td><td>Estructura de peones negra muy débil</td></tr><tr><td>80</td><td>Estructura de peones blanca moderadamente débil</td></tr><tr><td>81</td><td>Estructura de peones negra moderadamente débil</td></tr><tr><td>82</td><td>Estructura de peones blanca moderadamente fuerte</td></tr><tr><td>83</td><td>Estructura de peones negra moderadamente fuerte</td></tr><tr><td>84</td><td>Estructura de peones blanca muy fuerte</td></tr><tr><td>85</td><td>Estructura de peones negra muy fuerte</td></tr>
+    <tr><td>86</td><td>Caballo blanco mal situado</td></tr><tr><td>87</td><td>Caballo negro mal situado</td></tr><tr><td>88</td><td>Caballo blanco bien situado</td></tr><tr><td>89</td><td>Caballo negro bien situado</td></tr>
+    <tr><td>90</td><td>Alfil blanco mal situado</td></tr><tr><td>91</td><td>Alfil negro mal situado</td></tr><tr><td>92</td><td>Alfil blanco bien situado</td></tr><tr><td>93</td><td>Alfil negro bien situado</td></tr>
+    <tr><td>94</td><td>Torre blanca mal situada</td></tr><tr><td>95</td><td>Torre negra mal situada</td></tr><tr><td>96</td><td>Torre blanca bien situada</td></tr><tr><td>97</td><td>Torre negra bien situada</td></tr>
+    <tr><td>98</td><td>Dama blanca mal situada</td></tr><tr><td>99</td><td>Dama negra mal situada</td></tr><tr><td>100</td><td>Dama blanca bien situada</td></tr><tr><td>101</td><td>Dama negra bien situada</td></tr>
+  </tbody></table></div></div>
+  <p class="tiny muted">Nota de edición: una copia consultada de la tabla PGN repite por error los códigos 84–87 en la sección de torres. La serie coherente y ampliamente implementada es 94–97; aquí se usa esa secuencia.</p>
+  <div class="pagefoot"><span>Gambito Clandestino · La Tortuga</span><span>8</span></div>
+</section>
+
+<section class="page">
+  <div class="pagehead"><span>08 · NAG de posición y reloj</span><span>Valores 102–139</span></div>
+  <p class="eyebrow">Coordinación, fases y apuros de tiempo</p>
+  <h2>Rasgos restantes de la posición</h2>
+  <div class="nag-grid"><div>
+  <table><thead><tr><th>NAG</th><th>Interpretación</th></tr></thead><tbody>
+    <tr><td>102</td><td>Piezas blancas mal coordinadas</td></tr><tr><td>103</td><td>Piezas negras mal coordinadas</td></tr><tr><td>104</td><td>Piezas blancas bien coordinadas</td></tr><tr><td>105</td><td>Piezas negras bien coordinadas</td></tr>
+    <tr><td>106</td><td>Apertura blanca muy mal jugada</td></tr><tr><td>107</td><td>Apertura negra muy mal jugada</td></tr><tr><td>108</td><td>Apertura blanca mal jugada</td></tr><tr><td>109</td><td>Apertura negra mal jugada</td></tr><tr><td>110</td><td>Apertura blanca bien jugada</td></tr><tr><td>111</td><td>Apertura negra bien jugada</td></tr><tr><td>112</td><td>Apertura blanca muy bien jugada</td></tr><tr><td>113</td><td>Apertura negra muy bien jugada</td></tr>
+    <tr><td>114</td><td>Medio juego blanco muy mal jugado</td></tr><tr><td>115</td><td>Medio juego negro muy mal jugado</td></tr><tr><td>116</td><td>Medio juego blanco mal jugado</td></tr><tr><td>117</td><td>Medio juego negro mal jugado</td></tr><tr><td>118</td><td>Medio juego blanco bien jugado</td></tr><tr><td>119</td><td>Medio juego negro bien jugado</td></tr><tr><td>120</td><td>Medio juego blanco muy bien jugado</td></tr><tr><td>121</td><td>Medio juego negro muy bien jugado</td></tr>
+  </tbody></table></div><div>
+  <table><thead><tr><th>NAG</th><th>Interpretación</th></tr></thead><tbody>
+    <tr><td>122</td><td>Final blanco muy mal jugado</td></tr><tr><td>123</td><td>Final negro muy mal jugado</td></tr><tr><td>124</td><td>Final blanco mal jugado</td></tr><tr><td>125</td><td>Final negro mal jugado</td></tr><tr><td>126</td><td>Final blanco bien jugado</td></tr><tr><td>127</td><td>Final negro bien jugado</td></tr><tr><td>128</td><td>Final blanco muy bien jugado</td></tr><tr><td>129</td><td>Final negro muy bien jugado</td></tr>
+    <tr><td>130</td><td>Ligero contrajuego blanco</td></tr><tr><td>131</td><td>Ligero contrajuego negro</td></tr><tr><td>132</td><td>Contrajuego blanco moderado</td></tr><tr><td>133</td><td>Contrajuego negro moderado</td></tr><tr><td>134</td><td>Contrajuego blanco decisivo</td></tr><tr><td>135</td><td>Contrajuego negro decisivo</td></tr>
+    <tr><td>136</td><td>Blancas bajo presión de tiempo moderada</td></tr><tr><td>137</td><td>Negras bajo presión de tiempo moderada</td></tr><tr><td>138</td><td>Blancas bajo presión de tiempo severa</td></tr><tr><td>139</td><td>Negras bajo presión de tiempo severa</td></tr>
+  </tbody></table></div></div>
+  <div class="box note"><b>Rango completo:</b> PGN reserva los NAG <span class="code">$140</span> a <span class="code">$255</span> para futuras definiciones. Que el texto admita un número no significa que exista una interpretación asignada ni que un programa la muestre.</div>
+  <div class="box"><b>Resumen de rangos:</b> <span class="code">$0</span> nulo; <span class="code">$1–$9</span> jugada; <span class="code">$10–$135</span> posición; <span class="code">$136–$139</span> presión de tiempo; <span class="code">$140–$255</span> reservado.</div>
+  <p class="small muted">Los códigos 10–139 expresan valoraciones cualitativas, no una evaluación de motor en centipeones. Para cifras de motor, los programas suelen usar extensiones de comentario como <span class="code">[%eval ...]</span>.</p>
+  <div class="pagefoot"><span>Gambito Clandestino · La Tortuga</span><span>9</span></div>
+</section>
+
+<section class="page">
+  <div class="pagehead"><span>09 · Posición inicial</span><span>FEN y número de jugada</span></div>
+  <p class="eyebrow">No todas las partidas empiezan en la posición clásica</p>
+  <h2>Tablero inicial, FEN y numeración</h2>
+  <p>Sin indicación especial, PGN comienza con las piezas en su posición inicial normal y juegan blancas. Para empezar desde un problema, una posición intermedia o un estudio, se escribe la posición FEN en la cabecera.</p>
+  <div class="sample">[SetUp "1"]
+[FEN "4k3/8/8/8/8/8/4P3/4K3 b - - 0 23"]
+
+23... Kf7 24. e4 *</div>
+  <h3>Los seis campos FEN, separados por espacios</h3>
+  <table><thead><tr><th>Campo</th><th>Qué representa</th><th>Ejemplo</th></tr></thead><tbody>
+    <tr><td>1 · Piezas</td><td>Ocho filas desde la 8.ª hasta la 1.ª. Letras mayúsculas blancas, minúsculas negras; un número 1–8 cuenta casillas vacías.</td><td class="code">rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR</td></tr>
+    <tr><td>2 · Turno</td><td><span class="code">w</span> blancas o <span class="code">b</span> negras juegan.</td><td class="code">b</td></tr>
+    <tr><td>3 · Enroque</td><td>Derechos que siguen vigentes: <span class="code">KQkq</span>; guion si ninguno.</td><td class="code">Kq</td></tr>
+    <tr><td>4 · Al paso</td><td>Casilla objetivo tras un avance doble de peón; guion si no existe.</td><td class="code">e3</td></tr>
+    <tr><td>5 · Reloj de 50 jugadas</td><td>Medias jugadas desde la última captura o movimiento de peón.</td><td class="code">0</td></tr>
+    <tr><td>6 · Jugada</td><td>Número de jugada completa que sigue; empieza en 1.</td><td class="code">23</td></tr>
+  </tbody></table>
+  <div class="box"><b>Regla del estándar:</b> <span class="code">[SetUp "1"]</span> indica posición preparada y va junto a <span class="code">[FEN "..."]</span>. FEN conserva lo necesario para reconstruir tablero, turno, enroque, captura al paso y contadores.</div>
+  <div class="box note"><b>En este lector:</b> si aparece la cabecera FEN, se usa como posición inicial y se conserva el turno y número. La FEN debe contener seis campos, ocho filas y exactamente un rey de cada color. La cabecera <span class="code">SetUp</span> se reconoce como dato, pero no es necesaria para activar FEN en la aplicación.</div>
+  <p class="small">Cuando FEN inicia con negras, la primera jugada se rotula con el número y tres puntos, por ejemplo <span class="code">23...Kf7</span>. La siguiente jugada blanca conserva el número correspondiente.</p>
+  <div class="pagefoot"><span>Gambito Clandestino · La Tortuga</span><span>10</span></div>
+</section>
+
+<section class="page">
+  <div class="pagehead"><span>10 · Tiempos</span><span>Reloj, control y anotación</span></div>
+  <p class="eyebrow">El reloj de la partida no es el ritmo del reproductor</p>
+  <h2>Control de tiempo y relojes por jugada</h2>
+  <h3>La etiqueta TimeControl</h3>
+  <p><span class="code">[TimeControl "..."]</span> describe los segundos disponibles, no necesariamente los tiempos consumidos. Un signo de dos puntos separa periodos; el último periodo se repite según la convención PGN.</p>
+  <table><thead><tr><th>Forma</th><th>Significado</th><th>Ejemplo</th></tr></thead><tbody>
+    <tr><td class="code">40/9000:1800</td><td>40 jugadas en 9.000 s (2 h 30 min), luego periodo final de 1.800 s.</td><td class="code">[TimeControl "40/9000:1800"]</td></tr>
+    <tr><td class="code">300</td><td>Control a caída de bandera, 300 s por jugador.</td><td class="code">[TimeControl "300"]</td></tr>
+    <tr><td class="code">4500+30</td><td>4.500 s iniciales y 30 s de incremento por jugada.</td><td class="code">[TimeControl "4500+30"]</td></tr>
+    <tr><td class="code">*180</td><td>Reloj de arena de 180 s compartidos.</td><td class="code">[TimeControl "*180"]</td></tr>
+    <tr><td class="code">- · ?</td><td>Sin control conocido / control desconocido.</td><td class="code">[TimeControl "-"]</td></tr>
+  </tbody></table>
+  <h3>Tiempo restante y tiempo gastado</h3>
+  <p>Muchos programas guardan el reloj después de una jugada como comentario extendido <span class="code">{[%clk 0:04:32]}</span>, y el tiempo empleado en pensar con <span class="code">{[%emt 0:00:18]}</span>. El tiempo de reloj suele expresarse horas:minutos:segundos; es común ver minutos:segundos en partidas rápidas.</p>
+  <div class="columns">
+    <div class="card"><h3>Cabecera</h3><p><span class="code">TimeControl</span> explica la regla de tiempo pactada antes de jugar.</p></div>
+    <div class="card"><h3>Comentario</h3><p><span class="code">[%clk]</span> y <span class="code">[%emt]</span> son convenciones de programas, no campos del PGN clásico de 1994.</p></div>
+  </div>
+  <div class="box note"><b>Gambito Clandestino:</b> el lector conserva cabeceras como datos, pero no interpreta ni reproduce <span class="code">TimeControl</span>, <span class="code">[%clk]</span> o <span class="code">[%emt]</span>. Esas órdenes dentro de llaves no se muestran. El reproductor usa tiempos propios del análisis; si no existen, avanza a intervalos simulados de 4 segundos por jugada principal. Es un ritmo de reproducción, no un reloj PGN.</div>
+  <div class="pagefoot"><span>Gambito Clandestino · La Tortuga</span><span>11</span></div>
+</section>
+
+<section class="page">
+  <div class="pagehead"><span>11 · Marcas visuales</span><span>Flechas, casillas y extensiones</span></div>
+  <p class="eyebrow">Una ayuda visual suele vivir dentro de un comentario</p>
+  <h2>Flechas y casillas coloreadas</h2>
+  <p>El estándar PGN no define flechas, círculos ni colores de tablero. Una convención muy extendida para dibujarlos es <span class="code">[%cal]</span> (arrows) y <span class="code">[%csl]</span> (squares), dentro de un comentario entre llaves.</p>
+  <div class="columns">
+    <div class="card"><h3>Flecha: color + origen + destino</h3><p class="code">[%cal Ge2e4,Rd7d5]</p><p><span class="swatch" style="background:#55c782"></span><span class="accent">G</span> verde: e2 → e4; <span class="swatch" style="background:#ed645a"></span><span class="accent">R</span> roja: d7 → d5.</p><p>Varias flechas se separan con coma.</p></div>
+    <div class="card"><h3>Casilla: color + coordenada</h3><p class="code">[%csl Yd4,Bf3]</p><p><span class="swatch" style="background:#f1ca4b"></span><span class="accent">Y</span> amarilla: d4; <span class="swatch" style="background:#54aef0"></span><span class="accent">B</span> azul: f3.</p><p>Varias casillas se separan con coma.</p></div>
+  </div>
+  <h3>Otras etiquetas que suelen aparecer en comentarios</h3>
+  <table><thead><tr><th>Orden</th><th>Uso habitual</th><th>Importante</th></tr></thead><tbody>
+    <tr><td class="code">[%eval 0.35]</td><td>Evaluación de motor (a menudo en peones).</td><td>La escala, el punto de vista y el formato dependen del programa; puede codificar mate.</td></tr>
+    <tr><td class="code">[%clk 0:04:32]</td><td>Tiempo restante tras una jugada.</td><td>Extensión de relojes, no PGN básico.</td></tr>
+    <tr><td class="code">[%emt 0:00:18]</td><td>Tiempo empleado en esa jugada.</td><td>Extensión común; no confundir con el tiempo restante.</td></tr>
+    <tr><td class="code">[%cal ...] · [%csl ...]</td><td>Flechas y casillas coloreadas.</td><td>Convención de software, no parte del PGN clásico.</td></tr>
+  </tbody></table>
+  <div class="box good"><b>En la aplicación:</b> verde <span class="code">G</span>, rojo <span class="code">R</span>, amarillo <span class="code">Y</span> y azul <span class="code">B</span>. Se dibujan las marcas de <span class="code">[%cal]</span> y <span class="code">[%csl]</span> asociadas a un comentario.</div>
+  <div class="box note"><b>Compatibilidad:</b> el lector extrae y muestra <span class="code">cal</span> y <span class="code">csl</span>; no dibuja la valoración <span class="code">eval</span> ni registra relojes. Otras órdenes con corchetes porcentuales se retiran del texto del comentario. No supongas que una extensión visual se transferirá igual entre programas.</div>
+  <div class="pagefoot"><span>Gambito Clandestino · La Tortuga</span><span>12</span></div>
+</section>
+
+<section class="page">
+  <div class="pagehead"><span>12 · Ejemplo completo</span><span>Leer cada detalle en contexto</span></div>
+  <p class="eyebrow">Una partida corta, con comentario, NAG, alternativa y flecha</p>
+  <h2>PGN comentado, pieza por pieza</h2>
+  <div class="sample">[Event "Partida de estudio"]
+[Site "Talcahuano, CHI"]
+[Date "2026.12.09"]
+[Round "1"]
+[White "Blancas"]
+[Black "Negras"]
+[Result "*"]
+[TimeControl "300+3"]
+
+1. e4! {Ocupa el centro. [%cal Ge2e4]} e5
+2. Nf3 $1 Nc6 (2... d6 $6 {Otra defensa.})
+3. Bb5 {[%csl Yb5]} a6 4. Ba4 Nf6
+5. O-O Be7 *</div>
+  <table><thead><tr><th>Fragmento</th><th>Qué indica</th></tr></thead><tbody>
+    <tr><td class="code">[Event ...]</td><td>Cabecera: torneo o clase de partida.</td></tr>
+    <tr><td class="code">[TimeControl "300+3"]</td><td>5 minutos iniciales más 3 segundos de incremento.</td></tr>
+    <tr><td class="code">1. e4</td><td>Primera jugada blanca, peón a e4.</td></tr>
+    <tr><td class="code">e4!</td><td>Jugada con valoración buena; también se podría escribir <span class="code">e4 $1</span>.</td></tr>
+    <tr><td class="code">{Ocupa el centro.}</td><td>Comentario libre tras la jugada.</td></tr>
+    <tr><td class="code">[%cal Ge2e4]</td><td>Flecha verde desde e2 a e4 (extensión visual).</td></tr>
+    <tr><td class="code">(2... d6 $6 ...)</td><td>Variante alternativa a la jugada negra principal en la jugada 2; <span class="code">$6</span> dudosa.</td></tr>
+    <tr><td class="code">[%csl Yb5]</td><td>Resalta la casilla b5 en amarillo.</td></tr>
+    <tr><td class="code">5. O-O</td><td>Enroque corto blanco.</td></tr>
+    <tr><td class="code">*</td><td>Partida abierta o sin resultado final conocido.</td></tr>
+  </tbody></table>
+  <div class="box note"><b>Guardar:</b> un PGN es texto UTF-8. Conserva los corchetes, comillas, signos, paréntesis y espacios. Un cambio accidental de una jugada puede hacer que el resto ya no describa posiciones legales.</div>
+  <div class="pagefoot"><span>Gambito Clandestino · La Tortuga</span><span>13</span></div>
+</section>
+
+<section class="page">
+  <div class="pagehead"><span>13 · PGN en el sitio</span><span>Compatibilidad práctica</span></div>
+  <p class="eyebrow">El lector del club no es un importador universal</p>
+  <h2>Qué entiende Gambito Clandestino</h2>
+  <div class="columns">
+    <div class="card"><h3>Interpretado para el tablero</h3><ul><li>La posición inicial habitual o una cabecera FEN válida.</li><li>Jugadas SAN legales; turnos, numeración, promociones, captura al paso y enroque.</li><li>Variantes entre paréntesis y anotaciones simbólicas <span class="code">! ? !! ?? !? ?!</span>.</li><li>NAG numéricos <span class="code">$n</span>; los códigos 1–6 se muestran con sus iconos conocidos.</li><li>Comentarios entre llaves; flechas <span class="code">[%cal]</span> y círculos <span class="code">[%csl]</span>.</li><li>Resultado final y cabeceras que el análisis usa para título, participantes, fecha, sede y anotador.</li></ul></div>
+    <div class="card"><h3>Límites que conviene saber</h3><ul><li>Se analiza una partida por carga; no está diseñado como importador de bases con muchas partidas consecutivas.</li><li>El comentario estándar <span class="code">; ...</span> no se muestra.</li><li>Los NAG fuera de 1–6 pueden conservarse en los datos, pero no todos tienen traducción o icono en la vista.</li><li>La cabecera <span class="code">TimeControl</span>, las etiquetas de reloj <span class="code">[%clk]</span>, <span class="code">[%emt]</span> y las evaluaciones <span class="code">[%eval]</span> no se usan en la presentación.</li><li>Las anotaciones específicas de otros programas pueden no tener el mismo aspecto; extensiones desconocidas dentro de comentarios pueden eliminarse.</li></ul></div>
+  </div>
+  <h3>Antes de publicar una partida</h3>
+  <ol><li>Incluye, cuando se conozcan, las siete etiquetas principales y un <span class="code">Result</span> coherente con el final.</li><li>Comprueba que cada jugada y cada alternativa sean legales desde su posición.</li><li>Si empiezas desde otra posición, incorpora una FEN de seis campos correcta.</li><li>Usa comentarios entre llaves; reserva <span class="code">[%cal]</span> y <span class="code">[%csl]</span> para marcas que quieras ver en el tablero.</li><li>Verifica la vista previa. El PGN del sitio acepta texto UTF-8 y archivos <span class="code">.pgn</span> de hasta 2 MB.</li></ol>
+  <div class="box good"><b>En problemas del día:</b> el signo <span class="code">!</span> o <span class="code">$1</span> marca una respuesta correcta; <span class="code">!!</span> o <span class="code">$3</span> puede dar la estrella de mejor jugada, y <span class="code">?</span>/<span class="code">??</span> marcan respuestas incorrectas según las reglas del problema.</div>
+  <h3>Glosario breve</h3>
+  <p><span class="accent">Ply / media jugada:</span> un turno de un solo color. <span class="accent">SAN:</span> notación algebraica estándar de jugadas. <span class="accent">NAG:</span> código numérico de anotación. <span class="accent">RAV:</span> variante recursiva entre paréntesis. <span class="accent">FEN:</span> descripción textual de una posición. <span class="accent">Extensión:</span> convención añadida por programas que no forma parte del PGN clásico.</p>
+  <p class="tiny sources muted"><b>Fuentes:</b> Steven J. Edwards, <i>Portable Game Notation Specification and Implementation Guide</i> (1994), <span class="code">saremba.de/chessgml/standards/pgn/pgn-complete.htm</span>. Compatibilidad del sitio contrastada con <span class="code">js/pgn.js</span>, <span class="code">js/analisis.js</span> y <span class="code">LEEME.txt</span>. Las extensiones de reloj y evaluación dependen del programa que las produce.</p>
+  <div class="pagefoot"><span>Gambito Clandestino · La Tortuga</span><span>14</span></div>
+</section>
+
+</body>
+</html>
