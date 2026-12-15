@@ -17,6 +17,7 @@
 .puzzle-dialog__head { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
 .puzzle-dialog h2 { font-size: clamp(1.5rem, 5vw, 2.4rem); margin: 0 0 1rem; }
 .puzzle-dialog__head button { background: none; border: 0; color: #fff; font-size: 2rem; line-height: 1; cursor: pointer; }
+.puzzle-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
 .puzzle-play { display: flex; justify-content: center; align-items: flex-start; gap: .6rem; margin-bottom: 1rem; }
 .puzzle-play[hidden], .puzzle-board[hidden], .puzzle-tool[hidden], .puzzle-promotion[hidden] { display: none; }
 .puzzle-tools { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: .45rem; }
@@ -46,9 +47,31 @@
 .puzzle-hint-dialog h3 { margin: 0; }
 .puzzle-hint-dialog__head button { background: none; border: 0; color: #fff; font-size: 1.8rem; line-height: 1; cursor: pointer; }
 .puzzle-hint-dialog p { margin: .75rem 0 0; color: #ffce8b; }
+.puzzle-calendar-open { display: inline-flex; align-items: center; gap: .5rem; }
+.puzzle-calendar-open svg { flex: 0 0 auto; width: 1.25rem; height: 1.25rem; }
+.puzzle-calendar {
+  width: min(90vw, 22rem); padding: 1rem; color: #e6eaef; background: #101b20;
+  border: 1px solid #c9a776; box-shadow: 0 10px 40px #000b;
+}
+.puzzle-calendar::backdrop { background: #000a; }
+.puzzle-calendar h3 { margin: 0; font-size: 1.15rem; }
+.puzzle-calendar__nav { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin: 1rem 0 .5rem; text-align: center; text-transform: capitalize; }
+.puzzle-calendar__nav button, .puzzle-calendar__days button {
+  border: 1px solid #9a8569; background: #1b2b31; color: #fff; cursor: pointer;
+}
+.puzzle-calendar__nav button { width: 2.5rem; height: 2.5rem; font-size: 1.5rem; }
+.puzzle-calendar__week, .puzzle-calendar__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .2rem; text-align: center; }
+.puzzle-calendar__week { margin-bottom: .3rem; color: #c9a776; font-size: .8rem; }
+.puzzle-calendar__days button { min-width: 0; min-height: 2.5rem; padding: .15rem 0; }
+.puzzle-calendar__days button:not(:disabled):hover, .puzzle-calendar__nav button:not(:disabled):hover { background: #61452f; }
+.puzzle-calendar__days button:disabled, .puzzle-calendar__nav button:disabled { opacity: .35; cursor: default; }
+.puzzle-calendar__star { display: block; color: #ffce8b; line-height: 1; }
+#puzzleCalendarStatus { margin: .7rem 0 0; }
+#puzzleCalendarStatus:empty { display: none; }
 .puzzle-sound-status { margin: .5rem 0; color: #ffd3ad; }
 .puzzle-sound-status:empty { display: none; }
 .puzzle-status { min-height: 1.5em; margin: .5rem 0; }
+.puzzle-status:empty { display: none; }
 .puzzle-status.is-loading { display: flex; align-items: center; gap: .75rem; }
 .puzzle-status.is-loading::before {
   content: ''; flex: 0 0 auto; width: 1.25rem; height: 1.25rem;
@@ -111,14 +134,28 @@
   75% { opacity: 1; transform: scale(1.15); }
   100% { opacity: 1; transform: scale(1); }
 }
-.puzzle-reward { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; color: var(--cup-color); }
+.puzzle-reward { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
 .puzzle-reward[hidden] { display: none; }
-.puzzle-reward[data-medal="lata"] { --cup-color: #b7c1c8; }
-.puzzle-reward[data-medal="cobre"] { --cup-color: #d7784e; }
-.puzzle-reward[data-medal="bronce"] { --cup-color: #c99a61; }
-.puzzle-reward[data-medal="plata"] { --cup-color: #e4edf3; }
-.puzzle-reward[data-medal="oro"] { --cup-color: #ffd05c; }
-.puzzle-reward__cup { width: min(36%, 10rem); height: auto; filter: drop-shadow(0 0 12px var(--cup-color)); animation: puzzle-reward-in .8s cubic-bezier(.2,1.4,.4,1) both; }
+.puzzle-reward[data-medal="lata"] { --metal-dark: #4a5258; --metal-mid: #a4afb3; --metal-light: #f0f3ef; }
+.puzzle-reward[data-medal="cobre"] { --metal-dark: #5a2415; --metal-mid: #ba6039; --metal-light: #ffd0a1; }
+.puzzle-reward[data-medal="bronce"] { --metal-dark: #583513; --metal-mid: #a8733c; --metal-light: #f9d79c; }
+.puzzle-reward[data-medal="plata"] { --metal-dark: #44505d; --metal-mid: #aab9c5; --metal-light: #fff; }
+.puzzle-reward[data-medal="oro"] { --metal-dark: #75500b; --metal-mid: #d49b20; --metal-light: #fff0a5; }
+.puzzle-reward[data-medal="none"] { --metal-dark: #40382d; --metal-mid: #9a8569; --metal-light: #f2e3ca; }
+.puzzle-reward__cup { width: min(48%, 13rem); height: auto; filter: drop-shadow(0 4px 8px #000d) drop-shadow(0 0 10px var(--metal-mid)); animation: puzzle-reward-in .8s cubic-bezier(.2,1.4,.4,1) both; }
+[data-medal="none"] .puzzle-reward__cup { display: none; }
+.puzzle-reward__caption {
+  max-width: 90%; padding: .2rem .8rem; border: 1px solid var(--metal-light); border-radius: .3rem;
+  background: #101b20ed; color: var(--metal-light); box-shadow: 0 2px 8px #000c, inset 0 0 0 1px var(--metal-dark);
+  font: 800 clamp(.9rem, 3.5vw, 1.35rem) 'Cinzel', serif; text-align: center; text-shadow: 0 1px 2px #000;
+}
+.puzzle-reward__metal { fill: url(#puzzleMetal); stroke: var(--metal-dark); stroke-width: 1.5; stroke-linejoin: round; }
+.puzzle-reward__shape { display: none; }
+[data-medal="lata"] .puzzle-reward__shape--pawn, [data-medal="cobre"] .puzzle-reward__shape--knight,
+[data-medal="bronce"] .puzzle-reward__shape--queen, [data-medal="plata"] .puzzle-reward__shape--king,
+[data-medal="oro"] .puzzle-reward__shape--mega { display: inline; }
+.puzzle-reward__engraved-star { fill: url(#puzzleEngraving); stroke: var(--metal-light); stroke-width: 1.4; stroke-linejoin: round; }
+[data-medal="oro"] .puzzle-reward__engraved-star { display: none; }
 .puzzle-reward.is-instant .puzzle-reward__cup { animation: none; }
 .puzzle-king--still { animation: none; transform: rotate(90deg); }
 @keyframes puzzle-reward-in {

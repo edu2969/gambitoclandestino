@@ -96,6 +96,17 @@ test('capture usa su mp3 y espera a que termine antes de ejecutar el callback', 
   assert.equal(completed, 2);
 });
 
+test('perfect usa el audio de la megacopa y respeta silencio', () => {
+  const { sound, clips } = setup();
+  sound.play('perfect');
+  assert.equal(clips[0].src, 'assets/sounds/perfect.mp3');
+  assert.equal(clips[0].played, 1);
+  sound.setMuted(true);
+  assert.equal(clips[0].paused, 1);
+  sound.play('perfect');
+  assert.equal(clips.length, 1);
+});
+
 test('notifica cuando Web Audio no está disponible', () => {
   const window = {}, errors = [];
   vm.runInNewContext(fs.readFileSync('js/problema-sonido.js', 'utf8'), { window, console: { error() {} } });

@@ -126,12 +126,17 @@ correcta cuentan como error; las ilegales no. Se juega automáticamente la
 primera respuesta del rival. Para problemas de varios pasos marca cada respuesta
 correcta del jugador. Las piezas se pueden arrastrar con ratón o pantalla táctil,
 o mover seleccionando origen y destino con clic o teclado. Al coronar se elige
-la pieza en el tablero. La pista es opcional y aparece en una ventana que se puede cerrar.
+la pieza en el tablero. Las instrucciones y la pista opcional aparecen en una
+ventana que se puede cerrar.
+El calendario permite elegir problemas por su fecha: marca con una estrella los
+días disponibles y omite los meses sin problemas. Se puede cerrar sin elegir.
 El botón del parlante silencia o activa los efectos del problema.
 El editor valida el PGN en el navegador; requiere JavaScript.
 Al resolver se obtienen 5, 4, 3, 2 o 1 estrellas con 0, 1, 2, 3 o 4 errores,
 respectivamente, y 0 con más de 4. Las copas son de oro, plata, bronce, cobre y
-lata, respectivamente. Es posible volver a intentarlo.
+lata, respectivamente. Con 1 a 5 estrellas tienen forma de peón, caballo, dama,
+rey y megacopa clandestina. La megacopa muestra la insignia y reproduce
+«PERFECT» si el sonido está activado. Es posible volver a intentarlo.
 
 La elección de cookies se recuerda durante seis meses en gc_cookie_consent_v2.
 Se solicita nuevamente a quienes aceptaron la versión anterior del aviso,
@@ -152,7 +157,8 @@ se muestran también sin consentimiento. Al rechazar se eliminan las cookies
 de visitas; no se puede descontar una visita ya agregada a los totales.
 Los conteos son aproximados: dependen de que el navegador acepte las cookies
 y de su definición de sesión. El contador de problema pertenece al problema
-mostrado, incluso cuando se utiliza el último disponible como alternativa.
+mostrado, tanto en el calendario como cuando se utiliza el último disponible
+como alternativa. El primer visitante con consentimiento crea el contador.
 
 Ejecución local en Windows
 Instala PHP con la extensión pdo_mysql y MariaDB/MySQL. Importa los dos SQL

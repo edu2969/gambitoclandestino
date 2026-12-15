@@ -46,6 +46,7 @@ test('muestra totales sin contar hasta aceptar y cuenta el problema abierto', as
   s.visitas.showProblem(42);
   await s.flush();
   assert.deepEqual(s.calls[1], { method: 'GET', scope: 'problem', id: '42' });
+  assert.equal(s.puzzle.parts['.visit-counter__accessible'].textContent, 'Visitante clandestino número: 12.');
   s.choose('accepted');
   await s.flush();
   assert.deepEqual(s.calls.slice(2), [

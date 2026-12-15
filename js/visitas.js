@@ -56,7 +56,7 @@
   function showProblem(id) {
     problemId = String(id);
     puzzle.hidden = false;
-    request('problem', problemId, puzzle, 'Visitas a este problema');
+    request('problem', problemId, puzzle, 'Visitante clandestino número');
   }
 
   G.Visitas = {

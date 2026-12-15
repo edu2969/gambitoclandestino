@@ -53,12 +53,11 @@ if ($method === 'POST' && ($_COOKIE['gc_cookie_consent_v2'] ?? '') !== 'accepted
 try {
     $pdo = require __DIR__ . '/../config/database.php';
     if ($scope === 'problem') {
-        $today = (new DateTimeImmutable('now', new DateTimeZone('America/Santiago')))->format('Y-m-d');
-        $query = $pdo->prepare('SELECT problema_id FROM problemas_dia ORDER BY (fecha = ?) DESC, fecha DESC, problema_id DESC LIMIT 1');
-        $query->execute(array($today));
+        $query = $pdo->prepare('SELECT problema_id FROM problemas_dia WHERE problema_id = ?');
+        $query->execute(array($id));
         if ((string) $query->fetchColumn() !== $id) {
             http_response_code(404);
-            echo json_encode(array('error' => 'El problema publicado ha cambiado.'), JSON_UNESCAPED_UNICODE);
+            echo json_encode(array('error' => 'El problema no existe.'), JSON_UNESCAPED_UNICODE);
             exit;
         }
     }
@@ -70,6 +69,9 @@ try {
         if (!setcookie($cookie, '1', $cookieOptions)) {
             throw new RuntimeException('No se pudo enviar la cookie de visitas.');
         }
+    } elseif ($method === 'POST' && $scope === 'problem') {
+        $query = $pdo->prepare('INSERT INTO contadores_visitas (clave, total) VALUES (?, 1) ON DUPLICATE KEY UPDATE total = total');
+        $query->execute(array($key));
     }
     $query = $pdo->prepare('SELECT total FROM contadores_visitas WHERE clave = ?');
     $query->execute(array($key));

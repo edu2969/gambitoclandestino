@@ -6,10 +6,11 @@
     correct: [[523, 0, .12], [659, .12, .18]],
     victory: [[523, 0, .14], [659, .14, .14], [784, .28, .14], [1047, .42, .42]]
   };
-  var explosions = {
+  var audioFiles = {
     explosion: { src: 'assets/sounds/explosion_03.mp3', volume: .45 },
     explosionStrong: { src: 'assets/sounds/explosion_04.mp3', volume: .9 },
-    capture: { src: 'assets/sounds/capture_01.mp3', volume: .75 }
+    capture: { src: 'assets/sounds/capture_01.mp3', volume: .75 },
+    perfect: { src: 'assets/sounds/perfect.mp3', volume: .9 }
   };
 
   function create(reportError) {
@@ -61,7 +62,7 @@
     }
 
     function playClip(name, request, onended) {
-      var source = explosions[name], clip = new window.Audio(source.src);
+      var source = audioFiles[name], clip = new window.Audio(source.src);
       var completed = false;
       var activeClip = { audio: clip, finish: finish };
       clips.push(activeClip);
@@ -91,10 +92,10 @@
         if (typeof onended === 'function') onended();
         return;
       }
-      if (!sounds[name] && !explosions[name]) throw new Error('Sonido de problema desconocido: ' + name);
+      if (!sounds[name] && !audioFiles[name]) throw new Error('Sonido de problema desconocido: ' + name);
       stop();
       var request = generation;
-      if (explosions[name]) {
+      if (audioFiles[name]) {
         try { playClip(name, request, onended); } catch (error) {
           stop();
           fail(error);

@@ -41,7 +41,7 @@
 }
 .visit-counter__error { margin: .4rem 0; color: #ffd3ad; font-size: .85rem; }
 .visit-counter__error:empty { display: none; }
-.visit-counter--puzzle { margin: .5rem auto 1rem; }
+.visit-counter--puzzle { margin: 0; }
 @keyframes visit-flip {
   from { transform: perspective(8rem) rotateX(-80deg); opacity: .3; }
   to { transform: perspective(8rem) rotateX(0); opacity: 1; }

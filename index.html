@@ -13,8 +13,8 @@
   <link rel="stylesheet" href="css/mobile-patch.css">
   <link rel="stylesheet" href="css/analisis.css">
   <link rel="stylesheet" href="css/loadcards.css">
-  <link rel="stylesheet" href="css/problema.css?v=5">
-  <link rel="stylesheet" href="css/visitas.css">
+  <link rel="stylesheet" href="css/problema.css?v=9">
+  <link rel="stylesheet" href="css/visitas.css?v=2">
 </head>
 <body>
 
@@ -280,13 +280,21 @@
 
   <dialog class="puzzle-dialog" id="puzzleDialog" aria-labelledby="puzzleTitle">
     <div class="puzzle-dialog__head"><h2 id="puzzleTitle">Problema del día</h2><button type="button" id="puzzleClose" aria-label="Cerrar problema">×</button></div>
-    <p id="puzzleIntro"></p>
-    <div class="visit-counter visit-counter--puzzle" id="puzzleVisits" hidden>
-      <p class="visit-counter__label">Visitas a este problema</p>
-      <div class="visit-counter__digits" aria-hidden="true"></div>
-      <span class="sr-only visit-counter__accessible" role="status">Cargando visitas al problema.</span>
-      <p class="visit-counter__error" role="status"></p>
+    <div class="puzzle-meta">
+      <div class="visit-counter visit-counter--puzzle" id="puzzleVisits" hidden>
+        <p class="visit-counter__label">Visitante clandestino N°</p>
+        <div class="visit-counter__digits" aria-hidden="true"></div>
+        <span class="sr-only visit-counter__accessible" role="status">Cargando visitas al problema.</span>
+        <p class="visit-counter__error" role="status"></p>
+      </div>
+      <button type="button" class="puzzle-button puzzle-calendar-open" id="puzzleCalendarOpen" aria-haspopup="dialog" aria-controls="puzzleCalendar" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+        <span>Calendario de problemas</span>
+      </button>
     </div>
+    <p class="puzzle-status" id="puzzleNotice" aria-hidden="true"></p>
+    <p class="sr-only" id="puzzleStatus" role="status" aria-live="polite"></p>
+    <p class="puzzle-sound-status sr-only" id="puzzleSoundStatus" role="status"></p>
     <div class="puzzle-play" id="puzzlePlay" hidden>
       <div class="puzzle-tools">
         <button type="button" class="puzzle-tool" id="puzzleReset" title="Intentar de nuevo" aria-label="Intentar de nuevo">
@@ -305,12 +313,49 @@
       <svg class="an__board" id="puzzleBoardSvg" viewBox="0 0 856 856" aria-hidden="true"></svg>
       <div class="puzzle-board__squares" id="puzzleSquares" role="group" aria-label="Tablero de ajedrez"></div>
       <div class="puzzle-reward" id="puzzleReward" role="status" hidden>
-        <svg class="puzzle-reward__cup" viewBox="0 0 100 110" aria-hidden="true">
-          <path d="M22 18H9v8c0 20 12 27 27 27M78 18h13v8c0 20-12 27-27 27" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>
-          <path d="M21 10h58v19c0 22-10 33-24 36v12h14v10H31V77h14V65C31 62 21 51 21 29z" fill="currentColor" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
-          <path d="m50 21 3.8 7.7 8.5 1.2-6.1 6 1.4 8.4-7.6-4-7.6 4 1.4-8.4-6.1-6 8.5-1.2z" fill="#fff" fill-opacity=".72"/>
-          <path d="M27 88h46l4 10H23z" fill="currentColor" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
+        <svg class="puzzle-reward__cup" viewBox="0 0 100 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="puzzleMetal" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0" stop-color="var(--metal-dark)"/><stop offset=".18" stop-color="var(--metal-mid)"/>
+              <stop offset=".35" stop-color="var(--metal-light)"/><stop offset=".5" stop-color="var(--metal-mid)"/>
+              <stop offset=".7" stop-color="var(--metal-dark)"/><stop offset=".86" stop-color="var(--metal-light)"/>
+              <stop offset="1" stop-color="var(--metal-dark)"/>
+            </linearGradient>
+            <linearGradient id="puzzleEngraving" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stop-color="var(--metal-dark)"/><stop offset="1" stop-color="#16120d"/>
+            </linearGradient>
+            <clipPath id="puzzleLogoClip"><circle cx="50" cy="58" r="15"/></clipPath>
+          </defs>
+          <g class="puzzle-reward__shape puzzle-reward__shape--pawn">
+            <circle class="puzzle-reward__metal" cx="50" cy="24" r="12"/>
+            <path class="puzzle-reward__metal" d="M39 36h22l-3 6c1 14 6 27 15 38H27c9-11 14-24 15-38z"/>
+          </g>
+          <g class="puzzle-reward__shape puzzle-reward__shape--knight">
+            <path class="puzzle-reward__metal" d="M32 80c3-12 8-20 11-27-5 3-10 8-15 9l-8-4 3-10 10-10 4-13 8 4 9-12 6 10c17 3 22 17 21 32l-1 21z"/>
+            <path d="M38 40l5-3m11-6 3 3" fill="none" stroke="var(--metal-dark)" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <g class="puzzle-reward__shape puzzle-reward__shape--queen">
+            <path class="puzzle-reward__metal" d="M27 25l10 12 4-17 9 14 9-14 4 17 10-12-5 25c-2 12 1 21 6 30H26c5-9 8-18 6-30z"/>
+            <g fill="var(--metal-light)" stroke="var(--metal-dark)" stroke-width="1">
+              <circle cx="27" cy="24" r="3"/><circle cx="41" cy="19" r="3"/><circle cx="50" cy="32" r="3"/><circle cx="59" cy="19" r="3"/><circle cx="73" cy="24" r="3"/>
+            </g>
+          </g>
+          <g class="puzzle-reward__shape puzzle-reward__shape--king">
+            <path class="puzzle-reward__metal" d="M47 10h6v7h7v6h-7v6h-6v-6h-7v-6h7zM29 30h42l-4 18c-2 13 1 23 7 32H26c6-9 9-19 7-32z"/>
+          </g>
+          <g class="puzzle-reward__shape puzzle-reward__shape--mega">
+            <path d="M25 29H10v7c0 18 10 27 23 28M75 29h15v7c0 18-10 27-23 28" fill="none" stroke="url(#puzzleMetal)" stroke-width="7" stroke-linecap="round"/>
+            <path class="puzzle-reward__metal" d="M24 23h52v15c0 20-9 31-20 35v7h15l4 8H25l4-8h15v-7c-11-4-20-15-20-35z"/>
+            <circle cx="50" cy="58" r="17" fill="#14110d" stroke="var(--metal-light)" stroke-width="2"/>
+            <image href="assets/logo.webp" x="35" y="43" width="30" height="30" clip-path="url(#puzzleLogoClip)"/>
+          </g>
+          <g class="puzzle-reward__pedestal">
+            <path class="puzzle-reward__metal" d="M28 80h44l3 8H25zM22 90h56l4 10H18zM16 102h68v7H16z"/>
+            <path d="M23 92h54M19 104h62" fill="none" stroke="var(--metal-light)" stroke-opacity=".7" stroke-width="1.5"/>
+          </g>
+          <path class="puzzle-reward__engraved-star" d="m50 54 3.3 6.7 7.4 1.1-5.3 5.2 1.2 7.4-6.6-3.5-6.6 3.5 1.2-7.4-5.3-5.2 7.4-1.1z"/>
         </svg>
+        <span class="puzzle-reward__caption" id="puzzleRewardCaption" aria-hidden="true"></span>
         <span class="sr-only" id="puzzleRewardLabel"></span>
       </div>
       <div class="puzzle-promotion" id="puzzlePromotion" role="group" aria-labelledby="puzzlePromotionTitle" hidden>
@@ -325,13 +370,26 @@
       </div>
     </div>
     </div>
-    <p class="puzzle-status" id="puzzleStatus" role="status" aria-live="polite"></p>
-    <p class="puzzle-sound-status" id="puzzleSoundStatus" role="status"></p>
-    <dialog class="puzzle-hint-dialog" id="puzzleHintDialog" aria-labelledby="puzzleHintTitle" aria-describedby="puzzleHintText">
+    <dialog class="puzzle-calendar" id="puzzleCalendar" aria-labelledby="puzzleCalendarTitle">
+      <div class="puzzle-hint-dialog__head">
+        <h3 id="puzzleCalendarTitle">Calendario de problemas</h3>
+        <button type="button" id="puzzleCalendarClose" aria-label="Cerrar calendario">×</button>
+      </div>
+      <div class="puzzle-calendar__nav">
+        <button type="button" id="puzzleCalendarPrev" aria-label="Mes anterior">‹</button>
+        <strong id="puzzleCalendarMonth" aria-live="polite"></strong>
+        <button type="button" id="puzzleCalendarNext" aria-label="Mes siguiente">›</button>
+      </div>
+      <div class="puzzle-calendar__week" aria-hidden="true"><span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span><span>Do</span></div>
+      <div class="puzzle-calendar__days" id="puzzleCalendarDays"></div>
+      <p id="puzzleCalendarStatus" role="status"></p>
+    </dialog>
+    <dialog class="puzzle-hint-dialog" id="puzzleHintDialog" aria-labelledby="puzzleHintTitle" aria-describedby="puzzleHintInstructions puzzleHintText">
       <div class="puzzle-hint-dialog__head">
         <h3 id="puzzleHintTitle">Pista</h3>
         <button type="button" id="puzzleHintClose" aria-label="Cerrar pista">×</button>
       </div>
+      <p id="puzzleHintInstructions"></p>
       <p id="puzzleHintText"></p>
     </dialog>
   </dialog>
@@ -364,9 +422,9 @@
   <script src="js/tablero.js"></script>
   <script src="js/problema-reglas.js"></script>
   <script src="js/cookies.js?v=3"></script>
-  <script src="js/visitas.js"></script>
-  <script src="js/problema-sonido.js"></script>
-  <script src="js/problema.js?v=7"></script>
+  <script src="js/visitas.js?v=2"></script>
+  <script src="js/problema-sonido.js?v=2"></script>
+  <script src="js/problema.js?v=12"></script>
   <script src="partidas/blitz-pedro-2026-04-24.js"></script>
   <script src="partidas/blitz-pedro-2026-04-24-clandestino.js"></script>
   <script src="js/loadcards.js"></script>

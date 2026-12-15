@@ -5,28 +5,42 @@
   var playArea = document.getElementById('puzzlePlay');
   var boardSvg = document.getElementById('puzzleBoardSvg'), squares = document.getElementById('puzzleSquares');
   var boardView = G.Tablero.create(boardSvg), drag = null, suppressClick = false;
-  var title = document.getElementById('puzzleTitle'), intro = document.getElementById('puzzleIntro');
+  var title = document.getElementById('puzzleTitle');
   var status = document.getElementById('puzzleStatus'), hint = document.getElementById('puzzleHint');
+  var notice = document.getElementById('puzzleNotice');
   var hintDialog = document.getElementById('puzzleHintDialog'), hintText = document.getElementById('puzzleHintText');
+  var hintInstructions = document.getElementById('puzzleHintInstructions');
   var resetButton = document.getElementById('puzzleReset');
   var promotion = document.getElementById('puzzlePromotion'), promotionCancel = document.getElementById('puzzlePromotionCancel');
   var mute = document.getElementById('puzzleMute'), soundStatus = document.getElementById('puzzleSoundStatus');
   var reward = document.getElementById('puzzleReward'), rewardLabel = document.getElementById('puzzleRewardLabel');
+  var rewardCaption = document.getElementById('puzzleRewardCaption');
+  var calendar = document.getElementById('puzzleCalendar'), calendarOpen = document.getElementById('puzzleCalendarOpen');
+  var calendarMonth = document.getElementById('puzzleCalendarMonth'), calendarDays = document.getElementById('puzzleCalendarDays');
+  var calendarStatus = document.getElementById('puzzleCalendarStatus');
+  var calendarPrev = document.getElementById('puzzleCalendarPrev'), calendarNext = document.getElementById('puzzleCalendarNext');
+  var dates = [], months = [], monthIndex = 0, calendarSerial = 0;
   var problem = null, game = null, current = null, selected = null, errors = 0, solved = false, loadSerial = 0;
   var busy = false, effectTimer = null, feedbackTimer = null, pendingReply = null, pendingPromotion = null;
   var wrongImage = null, wrongBadge = null, goodBadge = null, kingImage = null;
   var names = { p: 'peón', n: 'caballo', b: 'alfil', r: 'torre', q: 'dama', k: 'rey' };
   var medals = ['', 'lata', 'cobre', 'bronce', 'plata', 'oro'];
+  var trophyShapes = ['', 'peón', 'caballo', 'dama', 'rey', 'megacopa clandestina'];
+  var rewardCaptions = ['Resuelto', 'Resuelto', 'Pudiste', 'Bien', 'Muy bien', 'Perfecto'];
   var qualities = {
     buena: { symbol: '!', color: '#1976d2', text: 'Jugada buena' },
     brillante: { symbol: '!!', color: '#19b5a5', text: 'Jugada brillante' },
     mejor: { symbol: '★', color: '#c99519', text: 'La mejor jugada' }
   };
-  var sound = G.ProblemaSonido.create(function (message) { soundStatus.textContent = message; });
+  function setSoundStatus(message, visible) {
+    soundStatus.textContent = message;
+    soundStatus.classList.toggle('sr-only', !visible);
+  }
+  var sound = G.ProblemaSonido.create(function (message) { setSoundStatus(message, true); });
   var soundDirty = false, soundPreference = G.Cookies.readSound();
   if (soundPreference !== null && soundPreference !== 'on' && soundPreference !== 'muted') {
     console.error('[problema] Preferencia de sonido inválida.');
-    soundStatus.textContent = 'No se pudo leer la preferencia de sonido guardada.';
+    setSoundStatus('No se pudo leer la preferencia de sonido guardada.', true);
   }
   var muted = soundPreference === 'muted';
   function updateMute() {
@@ -63,10 +77,11 @@
   }
   function showReward(instant) {
     var stars = rules.stars(errors);
-    if (!stars) return;
-    var medal = medals[stars];
+    var medal = medals[stars] || 'none';
     reward.setAttribute('data-medal', medal);
-    rewardLabel.textContent = 'Copa de ' + medal + ' · ' + stars + (stars === 1 ? ' estrella' : ' estrellas');
+    rewardCaption.textContent = rewardCaptions[stars];
+    rewardLabel.textContent = rewardCaptions[stars] + '. ' + (stars ? 'Copa de ' + medal + ', ' + trophyShapes[stars] + '. ' : '') +
+      stars + (stars === 1 ? ' estrella' : ' estrellas') + ' · ' + errors + (errors === 1 ? ' error.' : ' errores.');
     reward.classList.toggle('is-instant', instant);
     reward.hidden = false;
   }
@@ -83,7 +98,7 @@
     effectTimer = setTimeout(function () {
       effectTimer = null;
       showReward(false);
-      sound.play('victory');
+      sound.play(rules.stars(errors) === 5 ? 'perfect' : 'victory');
     }, 1000 + (mate && !reduced ? 900 : 0));
   }
   function makeBadge(to, symbol, color, className) {
@@ -136,7 +151,10 @@
         effectTimer = setTimeout(function () { effectTimer = null; busy = false; }, 320);
       }, 750);
     }
-    if (capture) sound.play('capture', showIncorrectMark);
+    if (capture) sound.play('capture', function () {
+      sound.play('error');
+      showIncorrectMark();
+    });
     else {
       sound.play('error');
       showIncorrectMark();
@@ -159,13 +177,15 @@
   }
 
   function showResult() {
-    var stars = rules.stars(errors);
-    status.textContent = '¡Resuelto! ' + stars + ' de 5 estrellas · ' + errors + (errors === 1 ? ' error.' : ' errores.');
+    status.textContent = '';
   }
   function save() {
     if (!solved || !G.Cookies.accepted()) return;
     var result = JSON.stringify({ id: String(problem.problema_id), revision: problem.revision, errors: errors });
-    if (!G.Cookies.saveResult(result)) status.textContent += ' No se pudo guardar el resultado en este navegador.';
+    if (!G.Cookies.saveResult(result)) {
+      status.textContent = 'No se pudo guardar el resultado en este navegador.';
+      notice.textContent = status.textContent;
+    }
   }
   function readResult() {
     var raw = G.Cookies.readResult();
@@ -182,6 +202,7 @@
     } catch (error) {
       console.error('[problema] Resultado guardado inválido:', error);
       status.textContent = 'No se pudo leer el resultado guardado.';
+      notice.textContent = status.textContent;
     }
   }
   function draw(focusSquare) {
@@ -214,7 +235,8 @@
     errors = 0;
     solved = false;
     closeHint();
-    status.textContent = 'Arrastra una pieza o elige una pieza y luego su destino.';
+    status.textContent = '';
+    notice.textContent = '';
     draw();
   }
   function move(square) {
@@ -286,7 +308,9 @@
     current = answer;
     var qualityName = rules.quality(answer), quality = qualities[qualityName];
     var brilliant = answer.nags.indexOf(3) !== -1;
-    if (capture) sound.play('capture');
+    if (capture) sound.play('capture', function () {
+      sound.play(brilliant ? 'explosionStrong' : 'explosion');
+    });
     else sound.play(brilliant ? 'explosionStrong' : 'explosion');
     shakeBoard(brilliant);
     var reply = answer.children[0];
@@ -299,7 +323,6 @@
       status.textContent = quality.text + '. El rival responde…';
     } else {
       showResult();
-      status.textContent += ' ' + quality.text + '.';
       save();
       celebrate();
     }
@@ -320,8 +343,8 @@
     game = parsed;
     boardView.clearPieces();
     title.textContent = data.titulo;
-    intro.textContent = 'Juegan ' + (game.root.pos.turn === 'w' ? 'blancas' : 'negras') + '. Arrastra una pieza o selecciona su origen y destino.';
-    hint.hidden = !data.pista;
+    hintInstructions.textContent = 'Juegan ' + (game.root.pos.turn === 'w' ? 'blancas' : 'negras') + '. Arrastra una pieza o selecciona su origen y destino.';
+    hint.hidden = false;
     hintText.textContent = data.pista || '';
     playArea.hidden = false;
     board.hidden = false;
@@ -329,42 +352,52 @@
     reset();
     readResult();
   }
-  function open() {
-    dialog.showModal();
+  function readResponse(response) {
+    return response.json().then(function (data) {
+      if (!response.ok) throw new Error(data.error || 'Error HTTP ' + response.status);
+      return data;
+    });
+  }
+  function loadProblem(date) {
     if (G.Visitas) G.Visitas.clearProblemView();
     var request = ++loadSerial;
+    if (pendingReply) {
+      if (feedbackTimer !== null) clearTimeout(feedbackTimer);
+      feedbackTimer = null;
+      finishReply(false);
+    }
+    clearEffects();
+    closeHint();
+    drag = null;
     title.textContent = 'Problema del día';
     status.textContent = 'Cargando problema…';
-    status.classList.add('is-loading');
+    notice.textContent = status.textContent;
+    notice.classList.add('is-loading');
     playArea.hidden = true;
     board.hidden = true;
     hint.hidden = true;
     promotion.hidden = true;
     resetButton.hidden = true;
-    intro.textContent = '';
-    fetch('api/problema.php', { headers: { Accept: 'application/json' }, cache: 'no-store' })
-      .then(function (response) {
-        return response.json().then(function (data) {
-          if (!response.ok) throw new Error(data.error || 'Error HTTP ' + response.status);
-          return data;
-        });
-      })
+    fetch('api/problema.php' + (date ? '?fecha=' + encodeURIComponent(date) : ''), { headers: { Accept: 'application/json' }, cache: 'no-store' })
+      .then(readResponse)
       .then(function (data) {
         if (request !== loadSerial || !dialog.open) return;
         if (!data || !Object.prototype.hasOwnProperty.call(data, 'problem')) throw new Error('Respuesta inválida.');
-        status.classList.remove('is-loading');
+        notice.classList.remove('is-loading');
+        notice.textContent = '';
         if (!data.problem) {
           problem = game = current = null;
           status.textContent = 'Hoy no hay un problema publicado. Vuelve más tarde.';
+          notice.textContent = status.textContent;
           return;
         }
         if (problem && problem.problema_id === data.problem.problema_id && problem.revision === data.problem.revision) {
           problem = data.problem;
           title.textContent = problem.titulo;
-          intro.textContent = 'Juegan ' + (game.root.pos.turn === 'w' ? 'blancas' : 'negras') + '. Arrastra una pieza o selecciona su origen y destino.';
+          hintInstructions.textContent = 'Juegan ' + (game.root.pos.turn === 'w' ? 'blancas' : 'negras') + '. Arrastra una pieza o selecciona su origen y destino.';
           playArea.hidden = false;
           board.hidden = false;
-          hint.hidden = !problem.pista;
+          hint.hidden = false;
           hintText.textContent = problem.pista || '';
           resetButton.hidden = false;
           if (solved) showResult(); else status.textContent = 'Continúa el problema. Errores: ' + errors + '.';
@@ -380,15 +413,111 @@
         if (G.Visitas) G.Visitas.showProblem(problem.problema_id);
       }).catch(function (error) {
         if (request !== loadSerial || !dialog.open) return;
-        status.classList.remove('is-loading');
+        notice.classList.remove('is-loading');
         console.error('[problema] No se pudo cargar:', error);
         status.textContent = 'No se pudo cargar el problema: ' + error.message;
+        notice.textContent = status.textContent;
       });
   }
+  function open() {
+    dialog.showModal();
+    loadProblem();
+  }
+  function renderCalendar() {
+    var month = months[monthIndex], parts = month.split('-');
+    var year = Number(parts[0]), number = Number(parts[1]);
+    var first = new Date(Date.UTC(year, number - 1, 1));
+    var count = new Date(Date.UTC(year, number, 0)).getUTCDate();
+    calendarMonth.textContent = first.toLocaleDateString('es-CL', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    calendarPrev.disabled = monthIndex === 0;
+    calendarNext.disabled = monthIndex === months.length - 1;
+    calendarDays.textContent = '';
+    for (var blank = (first.getUTCDay() + 6) % 7; blank > 0; blank--) {
+      calendarDays.appendChild(document.createElement('span'));
+    }
+    for (var day = 1; day <= count; day++) {
+      var date = month + '-' + String(day).padStart(2, '0');
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = String(day);
+      button.disabled = dates.indexOf(date) === -1;
+      if (!button.disabled) {
+        button.setAttribute('data-date', date);
+        button.setAttribute('aria-label', day + ' de ' + calendarMonth.textContent + ', problema disponible');
+        var star = document.createElement('span');
+        star.className = 'puzzle-calendar__star';
+        star.setAttribute('aria-hidden', 'true');
+        star.textContent = '★';
+        button.appendChild(star);
+      }
+      calendarDays.appendChild(button);
+    }
+  }
+  function openCalendar() {
+    calendar.showModal();
+    calendarOpen.setAttribute('aria-expanded', 'true');
+    var request = ++calendarSerial;
+    calendarDays.textContent = '';
+    calendarMonth.textContent = '';
+    calendarPrev.disabled = calendarNext.disabled = true;
+    calendarStatus.textContent = 'Cargando fechas…';
+    fetch('api/problema.php?fechas=1', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+      .then(readResponse)
+      .then(function (data) {
+        if (request !== calendarSerial || !calendar.open) return;
+        if (!data || !Array.isArray(data.dates) || data.dates.some(function (date) {
+          if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return true;
+          var parsed = new Date(date + 'T00:00:00Z');
+          return isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date || Number(date.slice(0, 4)) < 100;
+        })) throw new Error('Las fechas recibidas no son válidas.');
+        dates = data.dates.slice().sort();
+        months = dates.map(function (date) { return date.slice(0, 7); }).filter(function (month, index, list) {
+          return index === 0 || month !== list[index - 1];
+        });
+        if (!months.length) {
+          calendarStatus.textContent = 'No hay problemas disponibles.';
+          return;
+        }
+        var selectedMonth = problem && problem.fecha ? problem.fecha.slice(0, 7) : '';
+        monthIndex = months.indexOf(selectedMonth);
+        if (monthIndex === -1) monthIndex = months.length - 1;
+        calendarStatus.textContent = 'Selecciona un día marcado con una estrella.';
+        renderCalendar();
+      }).catch(function (error) {
+        if (request !== calendarSerial || !calendar.open) return;
+        console.error('[problema] No se pudieron cargar las fechas:', error);
+        calendarStatus.textContent = 'No se pudieron cargar las fechas: ' + error.message;
+      });
+  }
+  calendarOpen.addEventListener('click', openCalendar);
+  document.getElementById('puzzleCalendarClose').addEventListener('click', function () { calendar.close(); });
+  calendar.addEventListener('close', function () {
+    if (calendar.open) return;
+    calendarSerial++;
+    calendarOpen.setAttribute('aria-expanded', 'false');
+  });
+  calendar.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      calendar.close();
+    }
+  });
+  calendarPrev.addEventListener('click', function () { if (monthIndex > 0) { monthIndex--; renderCalendar(); } });
+  calendarNext.addEventListener('click', function () { if (monthIndex < months.length - 1) { monthIndex++; renderCalendar(); } });
+  calendarDays.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-date]');
+    if (!button || button.disabled) return;
+    var date = button.getAttribute('data-date');
+    calendar.close();
+    loadProblem(date);
+  });
   document.getElementById('puzzleOpen').addEventListener('click', open);
   document.getElementById('puzzleClose').addEventListener('click', function () { dialog.close(); });
   dialog.addEventListener('close', function () {
-    status.classList.remove('is-loading');
+    loadSerial++;
+    if (calendar.open) calendar.close();
+    notice.classList.remove('is-loading');
     drag = null;
     closeHint();
     if (pendingReply) {
@@ -435,12 +564,12 @@
     updateMute();
     soundDirty = true;
     if (!G.Cookies.accepted()) {
-      soundStatus.textContent = 'Sin cookies opcionales, la preferencia de sonido dura solo esta visita.';
+      setSoundStatus('Sin cookies opcionales, la preferencia de sonido dura solo esta visita.', false);
     } else if (!G.Cookies.saveSound(muted)) {
-      soundStatus.textContent = 'No se pudo guardar la preferencia de sonido en este navegador.';
+      setSoundStatus('No se pudo guardar la preferencia de sonido en este navegador.', true);
     } else {
       soundDirty = false;
-      soundStatus.textContent = '';
+      setSoundStatus('', false);
     }
   });
   squares.addEventListener('click', function (event) {
@@ -498,8 +627,8 @@
     if (event.detail === 'accepted') {
       save();
       if (soundDirty) {
-        if (G.Cookies.saveSound(muted)) { soundDirty = false; soundStatus.textContent = ''; }
-        else soundStatus.textContent = 'No se pudo guardar la preferencia de sonido en este navegador.';
+        if (G.Cookies.saveSound(muted)) { soundDirty = false; setSoundStatus('', false); }
+        else setSoundStatus('No se pudo guardar la preferencia de sonido en este navegador.', true);
       }
     } else {
       soundDirty = true;
